@@ -66,6 +66,15 @@
       transform: scale(0.97);
     }
 
+    /* LINE 圖片卡片熱區閃爍提示 */
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.45); }
+      50% { box-shadow: 0 0 0 6px rgba(56, 189, 248, 0); }
+    }
+    .hotspot-pulse {
+      animation: pulseRing 2.4s infinite;
+    }
+
     /* QR Code 置中修正 */
     #qrFormBox img, #qrFormBox canvas,
     #qrLineBox img, #qrLineBox canvas {
@@ -81,279 +90,327 @@
   <div class="w-full max-w-[430px] bg-[#071324] sm:rounded-[32px] sm:border sm:border-slate-700/80 overflow-hidden card-shell flex flex-col min-h-screen sm:min-h-0">
 
     <!-- ============================================================
-         1. 頂部海報主視覺 Hero Banner（自繪精緻霓虹球檯＋三顆星母球）
+         1. 頂部狀態列：模式切換（LINE 圖片卡片版 / 雙卡輪播版）＋ 掃碼 QR
          ============================================================ -->
-    <header class="relative bg-gradient-to-b from-[#0b1d36] via-[#0d2749] to-[#08172b] pt-5 pb-4 px-4 text-center border-b border-sky-400/20 overflow-hidden">
-      
-      <!-- 頂部功能小列：名片標籤 + 掃碼 QR 按鈕 -->
-      <div class="relative z-20 flex items-center justify-between mb-3">
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900/80 border border-slate-700/80 text-[11px] font-medium text-slate-300 backdrop-blur-sm">
+    <div class="bg-[#081529] px-4 pt-4 pb-2.5 border-b border-sky-400/20">
+      <div class="flex items-center justify-between mb-2.5">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900/90 border border-slate-700/80 text-[11px] font-bold text-slate-200">
           <span class="w-2 h-2 rounded-full bg-[#06C755] animate-pulse"></span>
-          雲端電子名片
+          LINE 互動圖片電子名片
         </span>
-        <button type="button" onclick="openQrModal()" class="btn-press inline-flex items-center gap-1 px-3 py-1 rounded-full bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-300 text-xs font-bold transition">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
-          </svg>
-          顯示掃碼 QR Code
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="downloadPosterPng()" class="btn-press inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/50 text-amber-300 text-[11px] font-bold transition">
+            <span>⬇️</span>
+            <span>存海報圖</span>
+          </button>
+          <button type="button" onclick="openQrModal()" class="btn-press inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-300 text-[11px] font-bold transition">
+            <span>📱</span>
+            <span>雙碼 QR</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 預覽模式切換列 -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-950/90 border border-slate-800">
+        <button type="button" id="modeBtnPoster" onclick="setPreviewMode('poster')" class="py-1.5 px-2.5 rounded-lg text-xs font-black transition-all bg-gradient-to-r from-sky-400 to-cyan-300 text-slate-950 shadow">
+          🖼️ LINE 圖片卡片版
         </button>
-      </div>
-
-      <!-- 球館名稱 -->
-      <div class="relative z-10 flex items-center justify-center gap-2 mb-1">
-        <span class="text-amber-400 text-xs tracking-widest">★★</span>
-        <span class="text-amber-300 font-black text-base sm:text-lg tracking-[0.15em]">林師傅撞球館</span>
-        <span class="text-amber-400 text-xs tracking-widest">★★</span>
-      </div>
-
-      <!-- 賽事主標題 -->
-      <h1 class="relative z-10 text-3xl sm:text-[34px] font-black tracking-tight leading-tight mb-2">
-        <span class="text-sky-400 neon-cyan">美式三顆星</span><span class="text-amber-400 neon-gold">獎金賽</span>
-      </h1>
-
-      <!-- 開賽名額重點徽章 -->
-      <div class="relative z-10 inline-flex items-center gap-1.5 bg-slate-950/85 border border-amber-400/50 rounded-full px-3.5 py-1 shadow-md mb-3">
-        <span class="text-xs">🔥</span>
-        <span class="text-xs font-bold text-amber-300 tracking-wide">4人即可開賽，每場次上限 16 人，額滿即止！</span>
-      </div>
-
-      <!-- 自繪 SVG 精緻撞球檯透視＋三顆星母球與光軌主視覺 -->
-      <div class="relative z-10 w-full max-w-[360px] mx-auto rounded-2xl overflow-hidden border border-sky-400/30 shadow-inner bg-[#061326]">
-        <svg viewBox="0 0 400 132" class="w-full h-auto block" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <!-- 吊燈頂光 -->
-            <radialGradient id="lampGlow" cx="50%" cy="0%" r="75%">
-              <stop offset="0%" stop-color="#fef08a" stop-opacity="0.38"/>
-              <stop offset="60%" stop-color="#38bdf8" stop-opacity="0.12"/>
-              <stop offset="100%" stop-color="#061326" stop-opacity="0"/>
-            </radialGradient>
-            <!-- 藍色球檯呢絨 -->
-            <linearGradient id="tableFelt" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#1d4ed8"/>
-              <stop offset="50%" stop-color="#1e40af"/>
-              <stop offset="100%" stop-color="#0f296e"/>
-            </linearGradient>
-            <!-- 胡桃木檯框 -->
-            <linearGradient id="woodRail" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#451a03"/>
-              <stop offset="50%" stop-color="#78350f"/>
-              <stop offset="100%" stop-color="#451a03"/>
-            </linearGradient>
-            <!-- 紅球漸層 -->
-            <radialGradient id="ballRed" cx="35%" cy="30%" r="65%">
-              <stop offset="0%" stop-color="#fca5a5"/>
-              <stop offset="45%" stop-color="#dc2626"/>
-              <stop offset="100%" stop-color="#7f1d1d"/>
-            </radialGradient>
-            <!-- 黃球漸層 -->
-            <radialGradient id="ballYellow" cx="35%" cy="30%" r="65%">
-              <stop offset="0%" stop-color="#fef9c3"/>
-              <stop offset="45%" stop-color="#eab308"/>
-              <stop offset="100%" stop-color="#854d0e"/>
-            </radialGradient>
-            <!-- 白母球漸層 -->
-            <radialGradient id="ballWhite" cx="35%" cy="30%" r="65%">
-              <stop offset="0%" stop-color="#ffffff"/>
-              <stop offset="65%" stop-color="#e2e8f0"/>
-              <stop offset="100%" stop-color="#94a3b8"/>
-            </radialGradient>
-            <!-- 光軌發光濾鏡 -->
-            <filter id="glowLine" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="2.5" result="blur"/>
-              <feMerge>
-                <feMergeNode in="blur"/>
-                <feMergeNode in="SourceGraphic"/>
-              </feMerge>
-            </filter>
-          </defs>
-
-          <!-- 背景與吊燈光暈 -->
-          <rect width="400" height="132" fill="#061326"/>
-          <rect width="400" height="132" fill="url(#lampGlow)"/>
-
-          <!-- 透視球檯外框與藍色檯面 -->
-          <polygon points="44,24 356,24 392,126 8,126" fill="url(#woodRail)" stroke="#92400e" stroke-width="1.5"/>
-          <polygon points="56,31 344,31 374,116 26,116" fill="url(#tableFelt)" stroke="#38bdf8" stroke-width="1" stroke-opacity="0.5"/>
-          <!-- 顆星白點標記 -->
-          <circle cx="128" cy="27.5" r="1.5" fill="#fde047"/>
-          <circle cx="200" cy="27.5" r="1.5" fill="#fde047"/>
-          <circle cx="272" cy="27.5" r="1.5" fill="#fde047"/>
-
-          <!-- 三顆星走位光軌（青藍＋金黃雙軌） -->
-          <path d="M 196 90 C 145 78, 130 52, 185 33 L 285 52 L 106 66" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" filter="url(#glowLine)" opacity="0.9"/>
-          <path d="M 196 90 C 235 74, 265 65, 285 52" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-dasharray="5 3" filter="url(#glowLine)" opacity="0.95"/>
-
-          <!-- 顆星撞擊閃光星芒 -->
-          <circle cx="185" cy="33" r="4" fill="#e0f2fe" filter="url(#glowLine)"/>
-          <circle cx="356" cy="54" r="3.5" fill="#fef08a" filter="url(#glowLine)"/>
-
-          <!-- 目標紅球 -->
-          <ellipse cx="106" cy="79" rx="13" ry="4" fill="#000000" opacity="0.45"/>
-          <circle cx="106" cy="67" r="13" fill="url(#ballRed)"/>
-
-          <!-- 目標黃球 -->
-          <ellipse cx="285" cy="64" rx="12" ry="3.5" fill="#000000" opacity="0.45"/>
-          <circle cx="285" cy="53" r="12" fill="url(#ballYellow)"/>
-
-          <!-- 主角白球（含三顆紅星標誌） -->
-          <ellipse cx="196" cy="105" rx="16" ry="5" fill="#000000" opacity="0.55"/>
-          <circle cx="196" cy="90" r="16" fill="url(#ballWhite)"/>
-          <!-- 三顆小紅星 -->
-          <text x="187" y="88" fill="#dc2626" font-size="7" font-weight="bold">★</text>
-          <text x="195" y="95" fill="#dc2626" font-size="7" font-weight="bold">★</text>
-          <text x="202" y="87" fill="#dc2626" font-size="7" font-weight="bold">★</text>
-
-          <!-- 右下角直播標章 -->
-          <g transform="translate(292, 95)">
-            <rect x="0" y="0" width="76" height="18" rx="9" fill="#0f172a" fill-opacity="0.85" stroke="#f43f5e" stroke-width="1"/>
-            <circle cx="11" cy="9" r="3" fill="#f43f5e"/>
-            <text x="18" y="12.5" fill="#fda4af" font-size="9" font-weight="bold">主桌直播中</text>
-          </g>
-        </svg>
-      </div>
-    </header>
-
-    <!-- ============================================================
-         2. 雙卡片切換導覽列（支援點擊與左右滑動切換）
-         ============================================================ -->
-    <div class="px-4 pt-3.5 pb-1 bg-[#071324]">
-      <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-900/90 border border-slate-800">
-        <button type="button" id="tabBtn0" onclick="switchCard(0)" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-sky-500 text-slate-950 shadow">
-          🎱 賽事日期與費用
+        <button type="button" id="modeBtnCarousel" onclick="setPreviewMode('carousel')" class="py-1.5 px-2.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white">
+          🗂️ 雙卡輪播名片版
         </button>
-        <button type="button" id="tabBtn1" onclick="switchCard(1)" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-300 hover:text-white">
-          🏆 賽制獎金與場館
-        </button>
-      </div>
-      <div class="text-center text-[11px] text-slate-400 mt-1.5 flex items-center justify-center gap-1.5">
-        <span>👈 左右滑動或點擊上方分頁切換資訊 👉</span>
       </div>
     </div>
 
     <!-- ============================================================
-         3. 可左右滑動的雙卡片輪播區 (LINE Carousel 體驗)
+         2A. 【模式 A：LINE 圖片卡片預覽】完整海報視覺 + 可點選熱區
          ============================================================ -->
-    <div id="swipeArea" class="overflow-hidden px-4 py-2">
-      <div id="carouselTrack" class="carousel-track">
+    <section id="posterModeContainer" class="px-4 pt-3.5 pb-1">
+      <!-- 模擬 LINE 聊天室可點擊圖片氣泡外框 -->
+      <div class="relative rounded-2xl overflow-hidden border-2 border-sky-400/45 shadow-2xl bg-gradient-to-b from-[#0b1f3a] via-[#0a1a30] to-[#050e1c]">
         
-        <!-- 【卡片一：深藍撞球主題 — 賽事日期、報到與費用】 -->
-        <div class="carousel-slide pr-2">
-          <div class="theme-card-blue rounded-2xl p-4 border border-sky-400/30 shadow-lg space-y-2.5 h-full">
-            <div class="flex items-center justify-between border-b border-sky-400/20 pb-2">
-              <span class="text-xs font-bold text-sky-300 tracking-wider">CARD 01・賽事情報</span>
-              <span class="text-[11px] px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300 font-bold">可複選報名</span>
+        <!-- 頂部點擊提示浮標 -->
+        <a href="https://docs.google.com/forms/d/e/1FAIpQLSeCTHSTk_BDfRNKDrAhLuj1EA6FiC1LxQdEB08OxH9um4RtRA/viewform"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="block group focus:outline-none">
+          
+          <!-- 海報標題與核心賽事資訊（完整還原定稿海報排版） -->
+          <div class="relative pt-4 pb-3 px-4 text-center">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/40 text-[10px] font-bold text-sky-300 mb-1.5 hotspot-pulse">
+              <span>👆 點擊海報圖片或下方按鈕即可報名 / 加群 / 分享</span>
             </div>
 
-            <!-- 場次日期 -->
-            <div class="flex items-start gap-2.5 bg-slate-950/50 p-2.5 rounded-xl border border-sky-500/20">
-              <span class="text-base leading-none mt-0.5">📅</span>
-              <div>
-                <div class="text-[11px] text-sky-300 font-medium">12月週末比賽場次</div>
-                <div class="text-sm font-black text-white mt-0.5 tracking-wide">12/19(六)．12/20(日)．12/26(六)．12/27(日)</div>
-              </div>
+            <!-- 球館名稱 -->
+            <div class="flex items-center justify-center gap-2">
+              <span class="text-amber-400 text-xs">★★</span>
+              <span class="text-amber-300 font-black text-base tracking-[0.16em]">林師傅撞球館</span>
+              <span class="text-amber-400 text-xs">★★</span>
             </div>
 
-            <!-- 報到與開賽時間 -->
-            <div class="flex items-start gap-2.5 bg-slate-950/50 p-2.5 rounded-xl border border-sky-500/20">
-              <span class="text-base leading-none mt-0.5">⏰</span>
-              <div>
-                <div class="text-[11px] text-sky-300 font-medium">報到與開賽時間（逾時10分視同棄權）</div>
-                <div class="text-sm font-bold text-slate-100 mt-0.5">下午 13:00 報到 ・ 13:30 準時開賽</div>
-              </div>
+            <!-- 賽事主標題 -->
+            <h1 class="text-[32px] font-black tracking-tight leading-tight mt-0.5">
+              <span class="text-sky-400 neon-cyan">美式三顆星</span><span class="text-amber-400 neon-gold">獎金賽</span>
+            </h1>
+
+            <!-- 開賽名額徽章 -->
+            <div class="mt-2 inline-flex items-center gap-1 bg-slate-950/90 border border-amber-400/60 rounded-full px-3 py-1 shadow">
+              <span class="text-xs">🔥</span>
+              <span class="text-xs font-black text-amber-300">4人即可開賽，每場次上限 16 人，額滿即止！</span>
             </div>
 
-            <!-- 報名費與檯費雙欄 -->
-            <div class="grid grid-cols-2 gap-2">
-              <div class="bg-slate-950/60 p-2.5 rounded-xl border border-amber-400/30">
-                <div class="text-[11px] text-amber-300 font-bold">💵 報名費用</div>
-                <div class="text-base font-black text-amber-400 mt-0.5">$500 <span class="text-[11px] font-normal text-slate-300">/ 場</span></div>
-                <div class="text-[11px] text-amber-200/80">全額進獎金池</div>
+            <!-- 完整海報資訊清單（精簡高對比） -->
+            <div class="mt-3 text-left bg-slate-950/65 backdrop-blur-sm rounded-xl p-3 border border-sky-400/25 space-y-1.5 text-xs sm:text-[13px]">
+              <div class="flex items-center gap-2 text-white font-bold">
+                <span>📅</span>
+                <span>12/19(六)．12/20(日)．12/26(六)．12/27(日)</span>
               </div>
-              <div class="bg-slate-950/60 p-2.5 rounded-xl border border-sky-400/30">
-                <div class="text-[11px] text-sky-300 font-bold">🎱 檯費說明</div>
-                <div class="text-base font-black text-sky-400 mt-0.5">$100 <span class="text-[11px] font-normal text-slate-300">/ 場</span></div>
-                <div class="text-[11px] text-slate-300">敗方付／單場不計時</div>
+              <div class="flex items-center gap-2 text-slate-100 font-semibold">
+                <span>⏰</span>
+                <span>下午 13:00 報到 ・ 13:30 開賽</span>
               </div>
-            </div>
-
-            <!-- 直播與數位記分板 -->
-            <div class="flex items-center justify-between bg-slate-950/50 p-2.5 rounded-xl border border-sky-500/20">
-              <div class="flex items-center gap-2">
-                <span class="text-base">🎥</span>
-                <span class="text-xs sm:text-sm font-bold text-white">主桌 線上直播、數位記分板</span>
+              <div class="flex items-center gap-2 text-amber-300 font-bold">
+                <span>💵</span>
+                <span>報名費 $500（全額進獎金池）</span>
               </div>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-500/25 text-rose-300 border border-rose-500/40">全程紀錄</span>
+              <div class="flex items-center gap-2 text-sky-300 font-bold">
+                <span>🎱</span>
+                <span>檯費：$100 / 場（敗方付／單場不計時）</span>
+              </div>
+              <div class="flex items-center gap-2 text-rose-300 font-bold">
+                <span>🎥</span>
+                <span>主桌 線上直播、數位記分板</span>
+              </div>
+              <div class="flex items-center gap-2 text-slate-200 font-medium pt-0.5 border-t border-slate-800/80">
+                <span>📍</span>
+                <span>嘉義市西區新榮路307號3樓之3 ｜ 📞 05 225 1546</span>
+              </div>
             </div>
           </div>
-        </div>
 
-        <!-- 【卡片二：質感琥珀金主題 — 賽制獎金試算器與場館資訊】 -->
-        <div class="carousel-slide pl-2">
-          <div class="theme-card-amber rounded-2xl p-4 border border-amber-400/35 shadow-lg space-y-2.5 h-full">
-            <div class="flex items-center justify-between border-b border-amber-400/20 pb-2">
-              <span class="text-xs font-bold text-amber-300 tracking-wider">CARD 02・賽制與場館</span>
-              <span class="text-[11px] px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 font-bold">UMB 三顆星規則</span>
-            </div>
+          <!-- 撞球檯三顆星走位光軌主視覺 -->
+          <div class="relative px-3 pb-3">
+            <div class="relative rounded-xl overflow-hidden border border-sky-400/35 bg-[#061326]">
+              <svg viewBox="0 0 400 136" class="w-full h-auto block" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <radialGradient id="lampGlow" cx="50%" cy="0%" r="75%">
+                    <stop offset="0%" stop-color="#fef08a" stop-opacity="0.4"/>
+                    <stop offset="60%" stop-color="#38bdf8" stop-opacity="0.14"/>
+                    <stop offset="100%" stop-color="#061326" stop-opacity="0"/>
+                  </radialGradient>
+                  <linearGradient id="tableFelt" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#1d4ed8"/>
+                    <stop offset="50%" stop-color="#1e40af"/>
+                    <stop offset="100%" stop-color="#0f296e"/>
+                  </linearGradient>
+                  <linearGradient id="woodRail" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#451a03"/>
+                    <stop offset="50%" stop-color="#78350f"/>
+                    <stop offset="100%" stop-color="#451a03"/>
+                  </linearGradient>
+                  <radialGradient id="ballRed" cx="35%" cy="30%" r="65%">
+                    <stop offset="0%" stop-color="#fca5a5"/>
+                    <stop offset="45%" stop-color="#dc2626"/>
+                    <stop offset="100%" stop-color="#7f1d1d"/>
+                  </radialGradient>
+                  <radialGradient id="ballYellow" cx="35%" cy="30%" r="65%">
+                    <stop offset="0%" stop-color="#fef9c3"/>
+                    <stop offset="45%" stop-color="#eab308"/>
+                    <stop offset="100%" stop-color="#854d0e"/>
+                  </radialGradient>
+                  <radialGradient id="ballWhite" cx="35%" cy="30%" r="65%">
+                    <stop offset="0%" stop-color="#ffffff"/>
+                    <stop offset="65%" stop-color="#e2e8f0"/>
+                    <stop offset="100%" stop-color="#94a3b8"/>
+                  </radialGradient>
+                  <filter id="glowLine" x="-20%" y="-20%" width="140%" height="140%">
+                    <feGaussianBlur stdDeviation="2.5" result="blur"/>
+                    <feMerge>
+                      <feMergeNode in="blur"/>
+                      <feMergeNode in="SourceGraphic"/>
+                    </feMerge>
+                  </filter>
+                </defs>
 
-            <!-- 賽制說明 -->
-            <div class="bg-black/40 p-2.5 rounded-xl border border-amber-500/25 text-xs space-y-1">
-              <div class="font-bold text-amber-300">🎯 賽制：預賽循環 ／ 四強單敗</div>
-              <div class="text-slate-200 leading-relaxed">
-                • 4人取2名（70% / 30%）｜8人取3名（50% / 30% / 20%）<br>
-                • 16人以上取4名（50% / 25% / 25% 均分）
-              </div>
-            </div>
+                <rect width="400" height="136" fill="#061326"/>
+                <rect width="400" height="136" fill="url(#lampGlow)"/>
 
-            <!-- 互動式獎金試算器 -->
-            <div class="bg-black/50 p-2.5 rounded-xl border border-amber-400/40">
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-bold text-amber-300">🏆 獎金即時試算（點選人數）</span>
-                <span id="poolTotalLabel" class="text-xs font-black text-amber-400">總獎金 $8,000</span>
-              </div>
-              <div class="grid grid-cols-4 gap-1.5 mb-2">
-                <button type="button" onclick="calcPrize(4)" id="pBtn4" class="py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 transition">4人</button>
-                <button type="button" onclick="calcPrize(8)" id="pBtn8" class="py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 transition">8人</button>
-                <button type="button" onclick="calcPrize(12)" id="pBtn12" class="py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 transition">12人</button>
-                <button type="button" onclick="calcPrize(16)" id="pBtn16" class="py-1 rounded-lg text-xs font-bold bg-amber-400 text-slate-950 border border-amber-300 transition">16人</button>
-              </div>
-              <div id="prizeResultText" class="text-xs text-amber-100 font-bold bg-amber-500/10 px-2.5 py-1.5 rounded-lg border border-amber-400/20 text-center">
-                冠軍 $4,000 ｜ 亞軍 $2,000 ｜ 季軍 $1,000 × 2名
-              </div>
-            </div>
+                <!-- 透視球檯 -->
+                <polygon points="40,22 360,22 394,128 6,128" fill="url(#woodRail)" stroke="#92400e" stroke-width="1.5"/>
+                <polygon points="52,29 348,29 376,118 24,118" fill="url(#tableFelt)" stroke="#38bdf8" stroke-width="1" stroke-opacity="0.5"/>
+                <circle cx="128" cy="25.5" r="1.5" fill="#fde047"/>
+                <circle cx="200" cy="25.5" r="1.5" fill="#fde047"/>
+                <circle cx="272" cy="25.5" r="1.5" fill="#fde047"/>
 
-            <!-- 場館地址與電話（可點擊導航與撥號） -->
-            <div class="bg-black/40 p-2.5 rounded-xl border border-amber-500/25 space-y-1.5 text-xs">
-              <a href="https://www.google.com/maps/search/?api=1&query=%E5%98%89%E7%BE%A9%E5%B8%82%E8%A5%BF%E5%8D%80%E6%96%B0%E6%A6%AE%E8%B7%AF307%E8%99%9F" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between text-slate-100 hover:text-amber-300 transition">
-                <span>📍 嘉義市西區新榮路307號3樓之3</span>
-                <span class="text-[11px] underline text-amber-300 shrink-0 ml-1">地圖導航 ↗</span>
-              </a>
-              <a href="tel:052251546" class="flex items-center justify-between text-slate-100 hover:text-amber-300 transition">
-                <span>📞 球館專線：05-225-1546</span>
-                <span class="text-[11px] underline text-amber-300 shrink-0 ml-1">點擊撥號 ↗</span>
-              </a>
+                <!-- 三顆星光軌 -->
+                <path d="M 196 92 C 145 78, 130 52, 185 31 L 285 52 L 106 66" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" filter="url(#glowLine)" opacity="0.95"/>
+                <path d="M 196 92 C 235 74, 265 65, 285 52" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-dasharray="5 3" filter="url(#glowLine)" opacity="0.95"/>
+                <circle cx="185" cy="31" r="4" fill="#e0f2fe" filter="url(#glowLine)"/>
+                <circle cx="356" cy="54" r="3.5" fill="#fef08a" filter="url(#glowLine)"/>
+
+                <!-- 紅球、黃球、白母球 -->
+                <ellipse cx="106" cy="79" rx="13" ry="4" fill="#000000" opacity="0.45"/>
+                <circle cx="106" cy="67" r="13" fill="url(#ballRed)"/>
+
+                <ellipse cx="285" cy="64" rx="12" ry="3.5" fill="#000000" opacity="0.45"/>
+                <circle cx="285" cy="53" r="12" fill="url(#ballYellow)"/>
+
+                <ellipse cx="196" cy="107" rx="16" ry="5" fill="#000000" opacity="0.55"/>
+                <circle cx="196" cy="92" r="16" fill="url(#ballWhite)"/>
+                <text x="187" y="90" fill="#dc2626" font-size="7" font-weight="bold">★</text>
+                <text x="195" y="97" fill="#dc2626" font-size="7" font-weight="bold">★</text>
+                <text x="202" y="89" fill="#dc2626" font-size="7" font-weight="bold">★</text>
+
+                <!-- 左下角 +1 可愛吉祥物徽章 -->
+                <g transform="translate(26, 78)">
+                  <rect x="0" y="0" width="84" height="34" rx="12" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+                  <circle cx="18" cy="19" r="11" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5"/>
+                  <text x="13" y="16" fill="#dc2626" font-size="5" font-weight="bold">★★★</text>
+                  <circle cx="15" cy="20" r="1.5" fill="#0f172a"/>
+                  <circle cx="22" cy="20" r="1.5" fill="#0f172a"/>
+                  <path d="M 16 24 Q 18.5 27 21 24" stroke="#dc2626" stroke-width="1.5" fill="none"/>
+                  <text x="34" y="24" fill="#0f172a" font-size="16" font-weight="900">+1報名</text>
+                </g>
+
+                <!-- 右下角立即報名浮標 -->
+                <g transform="translate(284, 84)">
+                  <rect x="0" y="0" width="88" height="28" rx="10" fill="#fbbf24" stroke="#fef08a" stroke-width="1.5"/>
+                  <text x="11" y="18" fill="#0f172a" font-size="11" font-weight="900">點圖立即報名 ➔</text>
+                </g>
+              </svg>
             </div>
           </div>
-        </div>
+        </a>
+      </div>
+    </section>
 
+    <!-- ============================================================
+         2B. 【模式 B：雙卡輪播名片預覽】（預設隱藏，點擊上方分頁可切換）
+         ============================================================ -->
+    <div id="carouselModeContainer" class="hidden">
+      <div class="px-4 pt-3.5 pb-1 bg-[#071324]">
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-900/90 border border-slate-800">
+          <button type="button" id="tabBtn0" onclick="switchCard(0)" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-sky-500 text-slate-950 shadow">
+            🎱 賽事日期與費用
+          </button>
+          <button type="button" id="tabBtn1" onclick="switchCard(1)" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-300 hover:text-white">
+            🏆 賽制獎金與場館
+          </button>
+        </div>
+        <div class="text-center text-[11px] text-slate-400 mt-1.5">
+          👈 左右滑動或點擊上方分頁切換卡片 👉
+        </div>
       </div>
 
-      <!-- 輪播圓點指示器 -->
-      <div class="flex items-center justify-center gap-2 mt-2">
-        <button type="button" onclick="switchCard(0)" id="dot0" aria-label="第一頁" class="w-6 h-1.5 rounded-full bg-sky-400 transition-all"></button>
-        <button type="button" onclick="switchCard(1)" id="dot1" aria-label="第二頁" class="w-2 h-1.5 rounded-full bg-slate-600 transition-all"></button>
+      <div id="swipeArea" class="overflow-hidden px-4 py-2">
+        <div id="carouselTrack" class="carousel-track">
+          <!-- 卡片一：深藍撞球主題 -->
+          <div class="carousel-slide pr-2">
+            <div class="theme-card-blue rounded-2xl p-4 border border-sky-400/30 shadow-lg space-y-2.5 h-full">
+              <div class="flex items-center justify-between border-b border-sky-400/20 pb-2">
+                <span class="text-xs font-bold text-sky-300 tracking-wider">CARD 01・賽事情報</span>
+                <span class="text-[11px] px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300 font-bold">4人開賽 / 上限16人</span>
+              </div>
+
+              <div class="flex items-start gap-2.5 bg-slate-950/50 p-2.5 rounded-xl border border-sky-500/20">
+                <span class="text-base leading-none mt-0.5">📅</span>
+                <div>
+                  <div class="text-[11px] text-sky-300 font-medium">12月週末比賽場次</div>
+                  <div class="text-sm font-black text-white mt-0.5">12/19(六)．12/20(日)．12/26(六)．12/27(日)</div>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-2.5 bg-slate-950/50 p-2.5 rounded-xl border border-sky-500/20">
+                <span class="text-base leading-none mt-0.5">⏰</span>
+                <div>
+                  <div class="text-[11px] text-sky-300 font-medium">報到與開賽時間</div>
+                  <div class="text-sm font-bold text-slate-100 mt-0.5">下午 13:00 報到 ・ 13:30 準時開賽</div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div class="bg-slate-950/60 p-2.5 rounded-xl border border-amber-400/30">
+                  <div class="text-[11px] text-amber-300 font-bold">💵 報名費用</div>
+                  <div class="text-base font-black text-amber-400 mt-0.5">$500 <span class="text-[11px] font-normal text-slate-300">/ 場</span></div>
+                  <div class="text-[11px] text-amber-200/80">全額進獎金池</div>
+                </div>
+                <div class="bg-slate-950/60 p-2.5 rounded-xl border border-sky-400/30">
+                  <div class="text-[11px] text-sky-300 font-bold">🎱 檯費說明</div>
+                  <div class="text-base font-black text-sky-400 mt-0.5">$100 <span class="text-[11px] font-normal text-slate-300">/ 場</span></div>
+                  <div class="text-[11px] text-slate-300">敗方付／單場不計時</div>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between bg-slate-950/50 p-2.5 rounded-xl border border-sky-500/20">
+                <span class="text-xs sm:text-sm font-bold text-white">🎥 主桌 線上直播、數位記分板</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-500/25 text-rose-300 border border-rose-500/40">全程紀錄</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 卡片二：質感琥珀金主題 -->
+          <div class="carousel-slide pl-2">
+            <div class="theme-card-amber rounded-2xl p-4 border border-amber-400/35 shadow-lg space-y-2.5 h-full">
+              <div class="flex items-center justify-between border-b border-amber-400/20 pb-2">
+                <span class="text-xs font-bold text-amber-300 tracking-wider">CARD 02・賽制與場館</span>
+                <span class="text-[11px] px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 font-bold">UMB 三顆星規則</span>
+              </div>
+
+              <div class="bg-black/40 p-2.5 rounded-xl border border-amber-500/25 text-xs space-y-1">
+                <div class="font-bold text-amber-300">🎯 賽制：預賽循環 ／ 四強單敗</div>
+                <div class="text-slate-200 leading-relaxed">
+                  • 4人取2名（70% / 30%）｜8人取3名（50% / 30% / 20%）<br>
+                  • 16人以上取4名（50% / 25% / 25% 均分）
+                </div>
+              </div>
+
+              <!-- 互動式獎金試算器 -->
+              <div class="bg-black/50 p-2.5 rounded-xl border border-amber-400/40">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-bold text-amber-300">🏆 獎金即時試算（點選人數）</span>
+                  <span id="poolTotalLabel" class="text-xs font-black text-amber-400">總獎金 $8,000</span>
+                </div>
+                <div class="grid grid-cols-4 gap-1.5 mb-2">
+                  <button type="button" onclick="calcPrize(4)" id="pBtn4" class="py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 transition">4人</button>
+                  <button type="button" onclick="calcPrize(8)" id="pBtn8" class="py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 transition">8人</button>
+                  <button type="button" onclick="calcPrize(12)" id="pBtn12" class="py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 transition">12人</button>
+                  <button type="button" onclick="calcPrize(16)" id="pBtn16" class="py-1 rounded-lg text-xs font-bold bg-amber-400 text-slate-950 border border-amber-300 transition">16人</button>
+                </div>
+                <div id="prizeResultText" class="text-xs text-amber-100 font-bold bg-amber-500/10 px-2.5 py-1.5 rounded-lg border border-amber-400/20 text-center">
+                  冠軍 $4,000 ｜ 亞軍 $2,000 ｜ 季軍 $1,000 × 2名
+                </div>
+              </div>
+
+              <div class="bg-black/40 p-2.5 rounded-xl border border-amber-500/25 space-y-1.5 text-xs">
+                <a href="https://www.google.com/maps/search/?api=1&query=%E5%98%89%E7%BE%A9%E5%B8%82%E8%A5%BF%E5%8D%80%E6%96%B0%E6%A6%AE%E8%B7%AF307%E8%99%9F" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between text-slate-100 hover:text-amber-300 transition">
+                  <span>📍 嘉義市西區新榮路307號3樓之3</span>
+                  <span class="text-[11px] underline text-amber-300 shrink-0 ml-1">地圖導航 ↗</span>
+                </a>
+                <a href="tel:052251546" class="flex items-center justify-between text-slate-100 hover:text-amber-300 transition">
+                  <span>📞 球館專線：05-225-1546</span>
+                  <span class="text-[11px] underline text-amber-300 shrink-0 ml-1">點擊撥號 ↗</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-center gap-2 mt-2">
+          <button type="button" onclick="switchCard(0)" id="dot0" aria-label="第一頁" class="w-6 h-1.5 rounded-full bg-sky-400 transition-all"></button>
+          <button type="button" onclick="switchCard(1)" id="dot1" aria-label="第二頁" class="w-2 h-1.5 rounded-full bg-slate-600 transition-all"></button>
+        </div>
       </div>
     </div>
 
     <!-- ============================================================
-         4. 核心三大行動按鈕區 (點選報名表單 / 加入群組 / LINE分享好友)
+         3. 四大直接點選行動按鈕區（報名表 / 加入群組 / LINE讀地圖 / 一鍵轉傳分享）
          ============================================================ -->
-    <section class="px-4 pt-2 pb-5 space-y-2.5 mt-auto">
+    <section class="px-4 pt-3 pb-5 space-y-2.5 mt-auto">
       
       <!-- 按鈕 1：點選線上報名表單 -->
       <a href="https://docs.google.com/forms/d/e/1FAIpQLSeCTHSTk_BDfRNKDrAhLuj1EA6FiC1LxQdEB08OxH9um4RtRA/viewform"
          target="_blank"
          rel="noopener noreferrer"
-         class="btn-press w-full flex items-center justify-between px-5 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 text-slate-950 font-black text-base shadow-lg shadow-amber-500/20 border border-amber-200 transition">
+         class="btn-press w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 text-slate-950 font-black text-base shadow-lg shadow-amber-500/20 border border-amber-200 transition">
         <span class="flex items-center gap-2.5">
           <span class="text-xl">📝</span>
           <span>點選線上報名表單</span>
@@ -365,7 +422,7 @@
       <a href="https://line.me/ti/g/G9LGawZKxP"
          target="_blank"
          rel="noopener noreferrer"
-         class="btn-press w-full flex items-center justify-between px-5 py-3.5 rounded-2xl bg-[#06C755] hover:bg-[#05b34c] text-white font-black text-base shadow-lg shadow-[#06C755]/25 border border-emerald-300/40 transition">
+         class="btn-press w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-[#06C755] hover:bg-[#05b34c] text-white font-black text-base shadow-lg shadow-[#06C755]/25 border border-emerald-300/40 transition">
         <span class="flex items-center gap-2.5">
           <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
             <path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/>
@@ -375,35 +432,60 @@
         <span class="text-xs font-bold bg-black/20 px-2.5 py-1 rounded-full">賽程公告 ➔</span>
       </a>
 
-      <!-- 按鈕 3：LINE 分享好友 -->
+      <!-- 按鈕 3：一鍵轉傳 / LINE 分享好友（直接喚起 LINE 轉傳選單或手機原生分享） -->
       <button type="button"
-              onclick="shareToLine()"
-              class="btn-press w-full flex items-center justify-between px-5 py-3.5 rounded-2xl bg-gradient-to-r from-sky-500 to-cyan-400 hover:from-sky-400 hover:to-cyan-300 text-slate-950 font-black text-base shadow-lg shadow-sky-500/25 border border-sky-200/60 transition">
+              onclick="shareToLineFriend()"
+              class="btn-press w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-gradient-to-r from-sky-500 via-cyan-400 to-teal-300 hover:from-sky-400 hover:to-teal-200 text-slate-950 font-black text-base shadow-lg shadow-sky-500/25 border border-sky-200/80 transition">
         <span class="flex items-center gap-2.5">
           <span class="text-xl">😊</span>
-          <span>LINE 分享好友</span>
+          <span>一鍵轉傳・LINE 分享好友</span>
         </span>
-        <span class="text-xs font-extrabold bg-slate-950/15 px-2.5 py-1 rounded-full">一鍵轉傳 ➔</span>
+        <span class="text-xs font-extrabold bg-slate-950/15 px-2.5 py-1 rounded-full">轉傳球友 ➔</span>
       </button>
 
-      <!-- 底部輔助工具列：複製邀請文案 & 顯示雙 QR Code -->
-      <div class="grid grid-cols-2 gap-2 pt-1">
-        <button type="button" onclick="copyInviteText()" class="btn-press py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
-          <span>📋</span>
-          <span>複製邀請文案</span>
-        </button>
-        <button type="button" onclick="openQrModal()" class="btn-press py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
-          <span>📱</span>
-          <span>現場掃碼 QR</span>
-        </button>
+      <!-- 按鈕 4：點選開啟 LINE 讀地圖（球館地圖導航） -->
+      <a href="https://www.google.com/maps/search/?api=1&query=%E5%98%89%E7%BE%A9%E5%B8%82%E8%A5%BF%E5%8D%80%E6%96%B0%E6%A6%AE%E8%B7%AF307%E8%99%9F"
+         target="_blank"
+         rel="noopener noreferrer"
+         class="btn-press w-full flex items-center justify-between px-4 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-sky-300 font-bold text-sm border border-sky-400/35 transition">
+        <span class="flex items-center gap-2">
+          <span class="text-base">📍</span>
+          <span>點選開啟 LINE 讀地圖（球館導航）</span>
+        </span>
+        <span class="text-[11px] font-bold bg-sky-500/15 px-2.5 py-0.5 rounded-full">導航 ↗</span>
+      </a>
+
+      <!-- ============================================================
+           4. 主辦人專用：LINE 圖片卡片發送工具箱（下載海報圖 / 複製圖片卡片 JSON）
+           ============================================================ -->
+      <div class="pt-2">
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-amber-300">🛠️ 主辦人 LINE 圖片卡片發送工具</span>
+            <span class="text-[10px] text-slate-400">可貼入 LINE 官方帳號</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="downloadPosterPng()" class="btn-press py-2 px-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+              <span>🖼️</span>
+              <span>下載高清海報圖</span>
+            </button>
+            <button type="button" onclick="openFlexModal()" class="btn-press py-2 px-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-300 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+              <span>🧩</span>
+              <span>LINE 圖片卡片碼</span>
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- 頁尾版權 -->
-      <footer class="text-center text-[11px] text-slate-500 pt-2">
+      <footer class="text-center text-[11px] text-slate-500 pt-1">
         林師傅撞球館 ・ 嘉義市西區新榮路307號3樓之3 ・ 05-225-1546
       </footer>
     </section>
   </div>
+
+  <!-- 隱藏的高解析海報繪圖畫布（供一鍵下載 PNG 使用） -->
+  <canvas id="posterExportCanvas" width="1080" height="1350" class="hidden"></canvas>
 
   <!-- ============================================================
        5. 雙 QR Code 彈出視窗（現場面對面掃碼專用）
@@ -419,14 +501,12 @@
       </div>
 
       <div class="grid grid-cols-2 gap-3 text-center">
-        <!-- 左側：線上報名表單 QR -->
         <div class="bg-white p-3 rounded-2xl shadow">
           <div id="qrFormBox" class="w-full flex justify-center"></div>
           <div class="mt-2 text-xs font-black text-slate-900">📝 掃碼線上報名</div>
           <div class="text-[10px] text-slate-500">Google 報名表單</div>
         </div>
 
-        <!-- 右側：加入選手 LINE 群組 QR -->
         <div class="bg-white p-3 rounded-2xl shadow">
           <div id="qrLineBox" class="w-full flex justify-center"></div>
           <div class="mt-2 text-xs font-black text-[#06C755]">💬 加入選手群組</div>
@@ -440,35 +520,107 @@
     </div>
   </div>
 
-  <!-- 提示訊息 Toast（取代 alert） -->
-  <div id="toastMsg" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-slate-800 border border-sky-400/50 text-white text-xs font-bold shadow-xl">
-    ✅ 已複製完整賽事邀請文案！
+  <!-- ============================================================
+       6. LINE 圖片卡片 Flex Message JSON 產生器（可貼入海報圖網址）
+       ============================================================ -->
+  <div id="flexModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4" onclick="closeFlexModalOnBg(event)">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-3xl p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+        <div>
+          <h2 class="text-base font-black text-white">🧩 LINE 圖片電子名片 JSON</h2>
+          <p class="text-xs text-slate-400">頂部海報大圖 + 底部 4 顆可點選按鈕（含報名/加群/分享）</p>
+        </div>
+        <button type="button" onclick="closeFlexModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <!-- 海報圖片網址綁定框 -->
+      <div class="space-y-1">
+        <label for="heroImgInput" class="block text-[11px] font-bold text-amber-300">
+          🖼️ 貼上您上傳的海報圖片公開網址（HTTPS）：
+        </label>
+        <input id="heroImgInput" type="url" oninput="updateFlexJsonPreview()" placeholder="https://您的圖床網址/poster.jpg" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400">
+      </div>
+
+      <textarea id="flexJsonBox" readonly rows="8" class="w-full rounded-xl bg-slate-950 border border-slate-800 p-3 text-[11px] font-mono text-sky-300 focus:outline-none leading-relaxed"></textarea>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="copyFlexJson()" class="btn-press py-2.5 px-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-black transition">
+          📋 一鍵複製 JSON
+        </button>
+        <button type="button" onclick="closeFlexModal()" class="btn-press py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">
+          關閉視窗
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 提示訊息 Toast -->
+  <div id="toastMsg" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-slate-800 border border-sky-400/50 text-white text-xs font-bold shadow-xl whitespace-nowrap">
+    ✅ 已完成！
   </div>
 
   <script>
     // 核心連結設定
     const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSeCTHSTk_BDfRNKDrAhLuj1EA6FiC1LxQdEB08OxH9um4RtRA/viewform';
     const LINE_GROUP_URL = 'https://line.me/ti/g/G9LGawZKxP';
+    const MAP_URL = 'https://www.google.com/maps/search/?api=1&query=%E5%98%89%E7%BE%A9%E5%B8%82%E8%A5%BF%E5%8D%80%E6%96%B0%E6%A6%AE%E8%B7%AF307%E8%99%9F';
 
-    // 邀請分享文案
-    const INVITE_TEXT = [
+    // LINE 轉傳分享完整邀請文案
+    const SHARE_TEXT = [
       '🎱【林師傅撞球館｜美式三顆星獎金賽】',
       '🔥 4人即可開賽，每場次上限 16 人，額滿即止！',
-      '📅 場次：12/19(六)．12/20(日)．12/26(六)．12/27(日)',
-      '⏰ 時間：下午 13:00 報到 ・ 13:30 開賽',
-      '💵 報名費：$500（全額進獎金池）',
+      '📅 12/19(六)．12/20(日)．12/26(六)．12/27(日)',
+      '⏰ 下午 13:00 報到 ・ 13:30 開賽',
+      '💵 報名費 $500（全額進獎金池）',
       '🎱 檯費：$100 / 場（敗方付／單場不計時）',
-      '🎥 設備：主桌 線上直播、數位記分板',
-      '📍 地點：嘉義市西區新榮路307號3樓之3（05-225-1546）',
+      '🎥 主桌 線上直播、數位記分板',
+      '📍 嘉義市西區新榮路307號3樓之3｜05 225 1546',
       '',
-      '📝 線上報名表單：',
+      '📝 點選線上報名表單：',
       FORM_URL,
       '',
-      '💬 加入選手 LINE 群組：',
-      LINE_GROUP_URL
+      '💬 點選加入選手 LINE 群組：',
+      LINE_GROUP_URL,
+      '',
+      '🗺️ 點選開啟地圖導航：',
+      MAP_URL
     ].join('\n');
 
-    // 1. 雙卡片切換邏輯
+    // 1. 一鍵轉傳 / LINE 分享好友功能
+    function shareToLineFriend() {
+      const lineShareUrl = 'https://line.me/R/msg/text/?' + encodeURIComponent(SHARE_TEXT);
+
+      // 優先開啟 LINE 轉傳好友視窗（手機會直接喚起 LINE App 選擇好友/群組轉傳）
+      const win = window.open(lineShareUrl, '_blank', 'noopener,noreferrer');
+      if (!win) {
+        window.location.href = lineShareUrl;
+      }
+
+      // 同步複製分享文案作為備援
+      copyPlainText(SHARE_TEXT, '😊 已開啟 LINE 轉傳好友視窗（並備份複製邀請卡）！');
+    }
+
+    // 2. 預覽模式切換（LINE 圖片卡片版 / 雙卡輪播名片版）
+    function setPreviewMode(mode) {
+      const posterBox = document.getElementById('posterModeContainer');
+      const carouselBox = document.getElementById('carouselModeContainer');
+      const btnPoster = document.getElementById('modeBtnPoster');
+      const btnCarousel = document.getElementById('modeBtnCarousel');
+
+      if (mode === 'poster') {
+        posterBox.classList.remove('hidden');
+        carouselBox.classList.add('hidden');
+        btnPoster.className = 'py-1.5 px-2.5 rounded-lg text-xs font-black transition-all bg-gradient-to-r from-sky-400 to-cyan-300 text-slate-950 shadow';
+        btnCarousel.className = 'py-1.5 px-2.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white';
+      } else {
+        posterBox.classList.add('hidden');
+        carouselBox.classList.remove('hidden');
+        btnPoster.className = 'py-1.5 px-2.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white';
+        btnCarousel.className = 'py-1.5 px-2.5 rounded-lg text-xs font-black transition-all bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 shadow';
+      }
+    }
+
+    // 3. 雙卡片輪播切換邏輯
     let currentSlide = 0;
     function switchCard(index) {
       currentSlide = index;
@@ -496,6 +648,7 @@
     // 支援手機觸控左右滑動手勢
     (function initTouchSwipe() {
       const swipeArea = document.getElementById('swipeArea');
+      if (!swipeArea) return;
       let startX = 0;
       let startY = 0;
 
@@ -514,7 +667,7 @@
       }, { passive: true });
     })();
 
-    // 2. 獎金試算器邏輯
+    // 4. 獎金試算器邏輯
     function calcPrize(players) {
       const pool = players * 500;
       document.getElementById('poolTotalLabel').textContent = `總獎金 $${pool.toLocaleString()}`;
@@ -540,25 +693,256 @@
       }
     }
 
-    // 3. LINE 分享好友功能
-    function shareToLine() {
-      const lineShareUrl = 'https://line.me/R/msg/text/?' + encodeURIComponent(INVITE_TEXT);
-      window.open(lineShareUrl, '_blank', 'noopener,noreferrer');
+    // 5. 產生帶有 Hero 海報圖片與 4 顆可點選按鈕的 LINE Flex Message JSON
+    function buildFlexMessageJson(heroImageUrl) {
+      const validImgUrl = (heroImageUrl && heroImageUrl.startsWith('https://'))
+        ? heroImageUrl.trim()
+        : 'https://placehold.co/1040x1040/0b1f3a/38bdf8?text=請貼入您的海報圖片HTTPS網址';
+
+      return {
+        type: 'bubble',
+        size: 'giga',
+        hero: {
+          type: 'image',
+          url: validImgUrl,
+          size: 'full',
+          aspectRatio: '1:1',
+          aspectMode: 'cover',
+          action: {
+            type: 'uri',
+            label: '點圖線上報名',
+            uri: FORM_URL
+          }
+        },
+        footer: {
+          type: 'box',
+          layout: 'vertical',
+          backgroundColor: '#071324',
+          paddingAll: '14px',
+          spacing: 'sm',
+          contents: [
+            {
+              type: 'button',
+              style: 'primary',
+              color: '#FBBF24',
+              height: 'sm',
+              action: {
+                type: 'uri',
+                label: '📝 點選線上報名表單',
+                uri: FORM_URL
+              }
+            },
+            {
+              type: 'button',
+              style: 'primary',
+              color: '#06C755',
+              height: 'sm',
+              action: {
+                type: 'uri',
+                label: '💬 點選加入選手 LINE 群組',
+                uri: LINE_GROUP_URL
+              }
+            },
+            {
+              type: 'button',
+              style: 'primary',
+              color: '#0284C7',
+              height: 'sm',
+              action: {
+                type: 'uri',
+                label: '😊 一鍵轉傳・LINE 分享好友',
+                uri: 'https://line.me/R/msg/text/?' + encodeURIComponent(SHARE_TEXT)
+              }
+            },
+            {
+              type: 'button',
+              style: 'secondary',
+              color: '#E2E8F0',
+              height: 'sm',
+              action: {
+                type: 'uri',
+                label: '📍 開啟球館地圖導航',
+                uri: MAP_URL
+              }
+            }
+          ]
+        }
+      };
     }
 
-    // 4. 複製邀請文案（使用 execCommand 相容 iFrame 與手機瀏覽器）
-    function copyInviteText() {
+    function updateFlexJsonPreview() {
+      const urlVal = document.getElementById('heroImgInput').value;
+      const jsonObj = buildFlexMessageJson(urlVal);
+      document.getElementById('flexJsonBox').value = JSON.stringify(jsonObj, null, 2);
+    }
+
+    function openFlexModal() {
+      const modal = document.getElementById('flexModal');
+      updateFlexJsonPreview();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeFlexModal() {
+      const modal = document.getElementById('flexModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function closeFlexModalOnBg(e) {
+      if (e.target.id === 'flexModal') {
+        closeFlexModal();
+      }
+    }
+
+    function copyFlexJson() {
+      const jsonText = document.getElementById('flexJsonBox').value;
+      copyPlainText(jsonText, '✅ 已複製 LINE 圖片卡片 JSON（含報名/加群/轉傳按鈕）！');
+    }
+
+    // 6. 一鍵生成並下載高清海報 PNG 圖檔（可直接傳到 LINE 聊天室或上傳官方帳號）
+    function downloadPosterPng() {
+      const canvas = document.getElementById('posterExportCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+
+      // 背景深藍霓虹漸層
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+      bgGrad.addColorStop(0, '#071324');
+      bgGrad.addColorStop(0.5, '#0c2342');
+      bgGrad.addColorStop(1, '#050d1a');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // 頂部聚光燈光暈
+      const spotGrad = ctx.createRadialGradient(W / 2, 160, 20, W / 2, 160, 520);
+      spotGrad.addColorStop(0, 'rgba(253, 224, 71, 0.25)');
+      spotGrad.addColorStop(1, 'rgba(7, 19, 36, 0)');
+      ctx.fillStyle = spotGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // 館名
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = '900 54px "Noto Sans TC", sans-serif';
+      ctx.fillText('★★  林師傅撞球館  ★★', W / 2, 125);
+
+      // 主標題
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '900 92px "Noto Sans TC", sans-serif';
+      ctx.fillText('美式三顆星獎金賽', W / 2, 235);
+
+      // 開賽名額膠囊框
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.85)';
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(120, 275, W - 240, 66, 33);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#fde047';
+      ctx.font = '900 34px "Noto Sans TC", sans-serif';
+      ctx.fillText('🔥 4人即可開賽，每場次上限 16 人，額滿即止！', W / 2, 320);
+
+      // 資訊明細區
+      const infoItems = [
+        { icon: '📅', text: '12/19(六)．12/20(日)．12/26(六)．12/27(日)', color: '#ffffff' },
+        { icon: '⏰', text: '下午 13:00 報到 ・ 13:30 開賽', color: '#f1f5f9' },
+        { icon: '💵', text: '報名費 $500（全額進獎金池）', color: '#fcd34d' },
+        { icon: '🎱', text: '檯費：$100 / 場（敗方付／單場不計時）', color: '#7dd3fc' },
+        { icon: '🎥', text: '主桌 線上直播、數位記分板', color: '#fda4af' },
+        { icon: '📍', text: '嘉義市西區新榮路307號3樓之3｜05 225 1546', color: '#e2e8f0' }
+      ];
+
+      ctx.textAlign = 'left';
+      infoItems.forEach((item, idx) => {
+        const y = 415 + idx * 66;
+        ctx.fillStyle = item.color;
+        ctx.font = '700 34px "Noto Sans TC", sans-serif';
+        ctx.fillText(`${item.icon}  ${item.text}`, 120, y);
+      });
+
+      // 繪製下方撞球檯與三顆球
+      ctx.fillStyle = '#78350f';
+      ctx.beginPath();
+      ctx.moveTo(110, 840);
+      ctx.lineTo(W - 110, 840);
+      ctx.lineTo(W - 30, 1290);
+      ctx.lineTo(30, 1290);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#1d4ed8';
+      ctx.beginPath();
+      ctx.moveTo(145, 865);
+      ctx.lineTo(W - 145, 865);
+      ctx.lineTo(W - 75, 1255);
+      ctx.lineTo(75, 1255);
+      ctx.closePath();
+      ctx.fill();
+
+      // 三顆星走位光軌
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(540, 1140);
+      ctx.bezierCurveTo(380, 1080, 340, 960, 490, 872);
+      ctx.lineTo(780, 960);
+      ctx.lineTo(290, 1020);
+      ctx.stroke();
+
+      // 紅球
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.arc(290, 1020, 38, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 黃球
+      ctx.fillStyle = '#eab308';
+      ctx.beginPath();
+      ctx.arc(780, 960, 36, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 白母球（三紅星）
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(540, 1140, 46, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#dc2626';
+      ctx.font = '900 22px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('★ ★ ★', 540, 1135);
+
+      // 觸發 PNG 下載
+      try {
+        const dataUrl = canvas.toDataURL('image/png');
+        const link = document.createElement('a');
+        link.download = '林師傅撞球館_美式三顆星獎金賽_海報.png';
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('⬇️ 已下載高清海報圖（可直接傳送至 LINE 群組）！');
+      } catch (err) {
+        showToast('⚠️ 瀏覽器限制自動下載，請長按上方海報截圖保存');
+      }
+    }
+
+    // 7. 複製純文字工具
+    function copyPlainText(text, successMsg) {
       const textarea = document.createElement('textarea');
-      textarea.value = INVITE_TEXT;
+      textarea.value = text;
       textarea.style.position = 'fixed';
       textarea.style.opacity = '0';
       document.body.appendChild(textarea);
       textarea.select();
       try {
         document.execCommand('copy');
-        showToast('✅ 已複製完整賽事邀請文案！');
+        showToast(successMsg);
       } catch (err) {
-        showToast('⚠️ 請長按網址複製分享');
+        showToast('⚠️ 請手動複製內容');
       }
       document.body.removeChild(textarea);
     }
@@ -570,10 +954,10 @@
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => {
         toast.classList.add('hidden');
-      }, 2500);
+      }, 2800);
     }
 
-    // 5. 雙 QR Code 彈出視窗邏輯
+    // 8. 雙 QR Code 彈出視窗邏輯
     let qrGenerated = false;
     function openQrModal() {
       const modal = document.getElementById('qrModal');
