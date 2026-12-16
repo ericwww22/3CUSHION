@@ -77,16 +77,10 @@
 
     /* QR Code 置中修正 */
     #qrFormBox img, #qrFormBox canvas,
-    #qrLineBox img, #qrLineBox canvas,
-    #posterCardQr img, #posterCardQr canvas {
+    #qrLineBox img, #qrLineBox canvas {
       margin: 0 auto;
       display: block;
-      border-radius: 6px;
-    }
-
-    /* 吉祥物貼紙白邊立體陰影 */
-    .sticker-shadow {
-      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.75));
+      border-radius: 8px;
     }
   </style>
 </head>
@@ -96,24 +90,196 @@
   <div class="w-full max-w-[430px] bg-[#071324] sm:rounded-[32px] sm:border sm:border-slate-700/80 overflow-hidden card-shell flex flex-col min-h-screen sm:min-h-0">
 
     <!-- ============================================================
-         2A. 【模式 A：LINE 圖片卡片預覽】預設直接顯示 1080x1080 定稿海報內圖
+         1. 頂部狀態列：模式切換（LINE 圖片卡片版 / 雙卡輪播版）＋ 掃碼 QR
+         ============================================================ -->
+    <div class="bg-[#081529] px-4 pt-4 pb-2.5 border-b border-sky-400/20">
+      <div class="flex items-center justify-between mb-2.5">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900/90 border border-slate-700/80 text-[11px] font-bold text-slate-200">
+          <span class="w-2 h-2 rounded-full bg-[#06C755] animate-pulse"></span>
+          LINE 互動圖片電子名片
+        </span>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="downloadPosterPng()" class="btn-press inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/50 text-amber-300 text-[11px] font-bold transition">
+            <span>⬇️</span>
+            <span>存海報圖</span>
+          </button>
+          <button type="button" onclick="openQrModal()" class="btn-press inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-300 text-[11px] font-bold transition">
+            <span>📱</span>
+            <span>雙碼 QR</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 預覽模式切換列 -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-950/90 border border-slate-800">
+        <button type="button" id="modeBtnPoster" onclick="setPreviewMode('poster')" class="py-1.5 px-2.5 rounded-lg text-xs font-black transition-all bg-gradient-to-r from-sky-400 to-cyan-300 text-slate-950 shadow">
+          🖼️ LINE 圖片卡片版
+        </button>
+        <button type="button" id="modeBtnCarousel" onclick="setPreviewMode('carousel')" class="py-1.5 px-2.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white">
+          🗂️ 雙卡輪播名片版
+        </button>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         2A. 【模式 A：LINE 圖片卡片預覽】完整海報視覺 + 可點選熱區
          ============================================================ -->
     <section id="posterModeContainer" class="px-4 pt-3.5 pb-1">
-      <!-- 模擬 LINE 聊天室可點擊 1:1 高清圖片氣泡外框 -->
-      <div id="livePosterCard" class="relative rounded-2xl overflow-hidden border-2 border-sky-400/50 shadow-2xl bg-[#071120] group">
-        <!-- 頂部互動提示懸浮膠囊 -->
-        <div class="absolute top-2.5 left-1/2 -translate-x-1/2 z-20 pointer-events-none w-max max-w-[92%]">
-          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-950/85 backdrop-blur-md border border-sky-400/50 text-[10.5px] font-bold text-sky-300 shadow-lg hotspot-pulse">
-            <span>👆 點擊海報圖片或下方按鈕即可報名 / 加群 / 轉傳</span>
-          </span>
-        </div>
+      <!-- 模擬 LINE 聊天室可點擊圖片氣泡外框 -->
+      <div class="relative rounded-2xl overflow-hidden border-2 border-sky-400/45 shadow-2xl bg-gradient-to-b from-[#0b1f3a] via-[#0a1a30] to-[#050e1c]">
+        
+        <!-- 頂部點擊提示浮標 -->
+        <a href="https://docs.google.com/forms/d/e/1FAIpQLSeCTHSTk_BDfRNKDrAhLuj1EA6FiC1LxQdEB08OxH9um4RtRA/viewform"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="block group focus:outline-none">
+          
+          <!-- 海報標題與核心賽事資訊（完整還原定稿海報排版） -->
+          <div class="relative pt-4 pb-3 px-4 text-center">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/40 text-[10px] font-bold text-sky-300 mb-1.5 hotspot-pulse">
+              <span>👆 點擊海報圖片或下方按鈕即可報名 / 加群 / 分享</span>
+            </div>
 
-        <!-- 預設自動渲染並顯示 1080x1080 高清定稿海報內圖（點擊整張圖片直接開啟報名表單） -->
-        <img id="mainPosterPreviewImg"
-             alt="林師傅撞球館｜美式三顆星獎金賽 高清海報"
-             title="點擊海報開啟線上報名表單"
-             onclick="window.open(FORM_URL, '_blank', 'noopener,noreferrer')"
-             class="w-full aspect-square object-cover block cursor-pointer transition-transform duration-300 group-hover:scale-[1.01]">
+            <!-- 球館名稱 -->
+            <div class="flex items-center justify-center gap-2">
+              <span class="text-amber-400 text-xs">★★</span>
+              <span class="text-amber-300 font-black text-base tracking-[0.16em]">林師傅撞球館</span>
+              <span class="text-amber-400 text-xs">★★</span>
+            </div>
+
+            <!-- 賽事主標題 -->
+            <h1 class="text-[32px] font-black tracking-tight leading-tight mt-0.5">
+              <span class="text-sky-400 neon-cyan">美式三顆星</span><span class="text-amber-400 neon-gold">獎金賽</span>
+            </h1>
+
+            <!-- 開賽名額徽章 -->
+            <div class="mt-2 inline-flex items-center gap-1 bg-slate-950/90 border border-amber-400/60 rounded-full px-3 py-1 shadow">
+              <span class="text-xs">🔥</span>
+              <span class="text-xs font-black text-amber-300">4人即可開賽，每場次上限 16 人，額滿即止！</span>
+            </div>
+
+            <!-- 完整海報資訊清單（精簡高對比） -->
+            <div class="mt-3 text-left bg-slate-950/65 backdrop-blur-sm rounded-xl p-3 border border-sky-400/25 space-y-1.5 text-xs sm:text-[13px]">
+              <div class="flex items-center gap-2 text-white font-bold">
+                <span>📅</span>
+                <span>12/19(六)．12/20(日)．12/26(六)．12/27(日)</span>
+              </div>
+              <div class="flex items-center gap-2 text-slate-100 font-semibold">
+                <span>⏰</span>
+                <span>下午 13:00 報到 ・ 13:30 開賽</span>
+              </div>
+              <div class="flex items-center gap-2 text-amber-300 font-bold">
+                <span>💵</span>
+                <span>報名費 $500（全額進獎金池）</span>
+              </div>
+              <div class="flex items-center gap-2 text-sky-300 font-bold">
+                <span>🎱</span>
+                <span>檯費：$100 / 場（敗方付／單場不計時）</span>
+              </div>
+              <div class="flex items-center gap-2 text-rose-300 font-bold">
+                <span>🎥</span>
+                <span>主桌 線上直播、數位記分板</span>
+              </div>
+              <div class="flex items-center gap-2 text-slate-200 font-medium pt-0.5 border-t border-slate-800/80">
+                <span>📍</span>
+                <span>嘉義市西區新榮路307號3樓之3 ｜ 📞 05 225 1546</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 撞球檯三顆星走位光軌主視覺 -->
+          <div class="relative px-3 pb-3">
+            <div class="relative rounded-xl overflow-hidden border border-sky-400/35 bg-[#061326]">
+              <svg viewBox="0 0 400 136" class="w-full h-auto block" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <radialGradient id="lampGlow" cx="50%" cy="0%" r="75%">
+                    <stop offset="0%" stop-color="#fef08a" stop-opacity="0.4"/>
+                    <stop offset="60%" stop-color="#38bdf8" stop-opacity="0.14"/>
+                    <stop offset="100%" stop-color="#061326" stop-opacity="0"/>
+                  </radialGradient>
+                  <linearGradient id="tableFelt" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#1d4ed8"/>
+                    <stop offset="50%" stop-color="#1e40af"/>
+                    <stop offset="100%" stop-color="#0f296e"/>
+                  </linearGradient>
+                  <linearGradient id="woodRail" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#451a03"/>
+                    <stop offset="50%" stop-color="#78350f"/>
+                    <stop offset="100%" stop-color="#451a03"/>
+                  </linearGradient>
+                  <radialGradient id="ballRed" cx="35%" cy="30%" r="65%">
+                    <stop offset="0%" stop-color="#fca5a5"/>
+                    <stop offset="45%" stop-color="#dc2626"/>
+                    <stop offset="100%" stop-color="#7f1d1d"/>
+                  </radialGradient>
+                  <radialGradient id="ballYellow" cx="35%" cy="30%" r="65%">
+                    <stop offset="0%" stop-color="#fef9c3"/>
+                    <stop offset="45%" stop-color="#eab308"/>
+                    <stop offset="100%" stop-color="#854d0e"/>
+                  </radialGradient>
+                  <radialGradient id="ballWhite" cx="35%" cy="30%" r="65%">
+                    <stop offset="0%" stop-color="#ffffff"/>
+                    <stop offset="65%" stop-color="#e2e8f0"/>
+                    <stop offset="100%" stop-color="#94a3b8"/>
+                  </radialGradient>
+                  <filter id="glowLine" x="-20%" y="-20%" width="140%" height="140%">
+                    <feGaussianBlur stdDeviation="2.5" result="blur"/>
+                    <feMerge>
+                      <feMergeNode in="blur"/>
+                      <feMergeNode in="SourceGraphic"/>
+                    </feMerge>
+                  </filter>
+                </defs>
+
+                <rect width="400" height="136" fill="#061326"/>
+                <rect width="400" height="136" fill="url(#lampGlow)"/>
+
+                <!-- 透視球檯 -->
+                <polygon points="40,22 360,22 394,128 6,128" fill="url(#woodRail)" stroke="#92400e" stroke-width="1.5"/>
+                <polygon points="52,29 348,29 376,118 24,118" fill="url(#tableFelt)" stroke="#38bdf8" stroke-width="1" stroke-opacity="0.5"/>
+                <circle cx="128" cy="25.5" r="1.5" fill="#fde047"/>
+                <circle cx="200" cy="25.5" r="1.5" fill="#fde047"/>
+                <circle cx="272" cy="25.5" r="1.5" fill="#fde047"/>
+
+                <!-- 三顆星光軌 -->
+                <path d="M 196 92 C 145 78, 130 52, 185 31 L 285 52 L 106 66" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" filter="url(#glowLine)" opacity="0.95"/>
+                <path d="M 196 92 C 235 74, 265 65, 285 52" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-dasharray="5 3" filter="url(#glowLine)" opacity="0.95"/>
+                <circle cx="185" cy="31" r="4" fill="#e0f2fe" filter="url(#glowLine)"/>
+                <circle cx="356" cy="54" r="3.5" fill="#fef08a" filter="url(#glowLine)"/>
+
+                <!-- 紅球、黃球、白母球 -->
+                <ellipse cx="106" cy="79" rx="13" ry="4" fill="#000000" opacity="0.45"/>
+                <circle cx="106" cy="67" r="13" fill="url(#ballRed)"/>
+
+                <ellipse cx="285" cy="64" rx="12" ry="3.5" fill="#000000" opacity="0.45"/>
+                <circle cx="285" cy="53" r="12" fill="url(#ballYellow)"/>
+
+                <ellipse cx="196" cy="107" rx="16" ry="5" fill="#000000" opacity="0.55"/>
+                <circle cx="196" cy="92" r="16" fill="url(#ballWhite)"/>
+                <text x="187" y="90" fill="#dc2626" font-size="7" font-weight="bold">★</text>
+                <text x="195" y="97" fill="#dc2626" font-size="7" font-weight="bold">★</text>
+                <text x="202" y="89" fill="#dc2626" font-size="7" font-weight="bold">★</text>
+
+                <!-- 左下角 +1 可愛吉祥物徽章 -->
+                <g transform="translate(26, 78)">
+                  <rect x="0" y="0" width="84" height="34" rx="12" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+                  <circle cx="18" cy="19" r="11" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5"/>
+                  <text x="13" y="16" fill="#dc2626" font-size="5" font-weight="bold">★★★</text>
+                  <circle cx="15" cy="20" r="1.5" fill="#0f172a"/>
+                  <circle cx="22" cy="20" r="1.5" fill="#0f172a"/>
+                  <path d="M 16 24 Q 18.5 27 21 24" stroke="#dc2626" stroke-width="1.5" fill="none"/>
+                  <text x="34" y="24" fill="#0f172a" font-size="16" font-weight="900">+1報名</text>
+                </g>
+
+                <!-- 右下角立即報名浮標 -->
+                <g transform="translate(284, 84)">
+                  <rect x="0" y="0" width="88" height="28" rx="10" fill="#fbbf24" stroke="#fef08a" stroke-width="1.5"/>
+                  <text x="11" y="18" fill="#0f172a" font-size="11" font-weight="900">點圖立即報名 ➔</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </a>
       </div>
     </section>
 
@@ -236,7 +402,7 @@
     </div>
 
     <!-- ============================================================
-         3. 四大直接點選行動按鈕區（報名表 / 加入群組 / 一鍵轉傳分享 / LINE讀地圖）
+         3. 四大直接點選行動按鈕區（報名表 / 加入群組 / LINE讀地圖 / 一鍵轉傳分享）
          ============================================================ -->
     <section class="px-4 pt-3 pb-5 space-y-2.5 mt-auto">
       
@@ -261,24 +427,12 @@
           <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
             <path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/>
           </svg>
-          <span>點選加入選手 LINE 群組</span>
+          <span>點選加入選手群組</span>
         </span>
         <span class="text-xs font-bold bg-black/20 px-2.5 py-1 rounded-full">賽程公告 ➔</span>
       </a>
 
-      <!-- 按鈕 3：點選開啟 LINE 讀地圖（球館地圖導航） -->
-      <a href="https://www.google.com/maps/search/?api=1&query=%E5%98%89%E7%BE%A9%E5%B8%82%E8%A5%BF%E5%8D%80%E6%96%B0%E6%A6%AE%E8%B7%AF307%E8%99%9F"
-         target="_blank"
-         rel="noopener noreferrer"
-         class="btn-press w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-sky-300 font-black text-base border border-sky-400/40 shadow-lg transition">
-        <span class="flex items-center gap-2.5">
-          <span class="text-xl">📍</span>
-          <span>點選開啟 LINE 讀地圖</span>
-        </span>
-        <span class="text-xs font-bold bg-sky-500/15 px-2.5 py-1 rounded-full">球館導航 ↗</span>
-      </a>
-
-      <!-- 按鈕 4：一鍵轉傳 / LINE 分享好友 -->
+      <!-- 按鈕 3：一鍵轉傳 / LINE 分享好友（直接喚起 LINE 轉傳選單或手機原生分享） -->
       <button type="button"
               onclick="shareToLineFriend()"
               class="btn-press w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-gradient-to-r from-sky-500 via-cyan-400 to-teal-300 hover:from-sky-400 hover:to-teal-200 text-slate-950 font-black text-base shadow-lg shadow-sky-500/25 border border-sky-200/80 transition">
@@ -289,21 +443,30 @@
         <span class="text-xs font-extrabold bg-slate-950/15 px-2.5 py-1 rounded-full">轉傳球友 ➔</span>
       </button>
 
+      <!-- 按鈕 4：點選開啟 LINE 讀地圖（球館地圖導航） -->
+      <a href="https://www.google.com/maps/search/?api=1&query=%E5%98%89%E7%BE%A9%E5%B8%82%E8%A5%BF%E5%8D%80%E6%96%B0%E6%A6%AE%E8%B7%AF307%E8%99%9F"
+         target="_blank"
+         rel="noopener noreferrer"
+         class="btn-press w-full flex items-center justify-between px-4 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-sky-300 font-bold text-sm border border-sky-400/35 transition">
+        <span class="flex items-center gap-2">
+          <span class="text-base">📍</span>
+          <span>點選開啟 LINE 讀地圖（球館導航）</span>
+        </span>
+        <span class="text-[11px] font-bold bg-sky-500/15 px-2.5 py-0.5 rounded-full">導航 ↗</span>
+      </a>
+
       <!-- ============================================================
-           4. 主辦人專用：LINE 圖片卡片發送工具箱（下載高清海報 / 上傳替換 / 圖片卡片碼）
+           4. 主辦人專用：LINE 圖片卡片發送工具箱（下載海報圖 / 複製圖片卡片 JSON）
            ============================================================ -->
       <div class="pt-2">
         <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3 space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-[11px] font-bold text-amber-300">🛠️ 主辦人 LINE 圖片卡片發送工具</span>
-            <label for="uploadPosterInput" class="cursor-pointer text-[10px] font-bold text-sky-300 hover:text-sky-200 underline">
-              📂 匯入自訂圖片替換
-            </label>
-            <input id="uploadPosterInput" type="file" accept="image/*" class="hidden" onchange="handleLocalPosterUpload(event)">
+            <span class="text-[10px] text-slate-400">可貼入 LINE 官方帳號</span>
           </div>
           <div class="grid grid-cols-2 gap-2">
             <button type="button" onclick="downloadPosterPng()" class="btn-press py-2 px-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-xs font-bold flex items-center justify-center gap-1.5 transition">
-              <span>⬇️</span>
+              <span>🖼️</span>
               <span>下載高清海報圖</span>
             </button>
             <button type="button" onclick="openFlexModal()" class="btn-press py-2 px-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-300 text-xs font-bold flex items-center justify-center gap-1.5 transition">
@@ -321,10 +484,8 @@
     </section>
   </div>
 
-  <!-- 1080x1080 高解析正方形海報繪圖畫布（同時供應電子名片內圖與一鍵下載高清海報 PNG） -->
-  <canvas id="posterExportCanvas" width="1080" height="1080" class="hidden"></canvas>
-  <!-- 隱藏的 QR 產生器容器（供畫布繪製真實掃碼 QR Code 使用） -->
-  <div id="hiddenCanvasQrGen" class="hidden"></div>
+  <!-- 隱藏的高解析海報繪圖畫布（供一鍵下載 PNG 使用） -->
+  <canvas id="posterExportCanvas" width="1080" height="1350" class="hidden"></canvas>
 
   <!-- ============================================================
        5. 雙 QR Code 彈出視窗（現場面對面掃碼專用）
@@ -404,535 +565,369 @@
     const LINE_GROUP_URL = 'https://line.me/ti/g/G9LGawZKxP';
     const MAP_URL = 'https://www.google.com/maps/search/?api=1&query=%E5%98%89%E7%BE%A9%E5%B8%82%E8%A5%BF%E5%8D%80%E6%96%B0%E6%A6%AE%E8%B7%AF307%E8%99%9F';
 
-    let currentPosterDataUrl = null;
+    // LINE 轉傳分享完整邀請文案
+    const SHARE_TEXT = [
+      '🎱【林師傅撞球館｜美式三顆星獎金賽】',
+      '🔥 4人即可開賽，每場次上限 16 人，額滿即止！',
+      '📅 12/19(六)．12/20(日)．12/26(六)．12/27(日)',
+      '⏰ 下午 13:00 報到 ・ 13:30 開賽',
+      '💵 報名費 $500（全額進獎金池）',
+      '🎱 檯費：$100 / 場（敗方付／單場不計時）',
+      '🎥 主桌 線上直播、數位記分板',
+      '📍 嘉義市西區新榮路307號3樓之3｜05 225 1546',
+      '',
+      '📝 點選線上報名表單：',
+      FORM_URL,
+      '',
+      '💬 點選加入選手 LINE 群組：',
+      LINE_GROUP_URL,
+      '',
+      '🗺️ 點選開啟地圖導航：',
+      MAP_URL
+    ].join('\n');
 
-    // 頁面載入後立即產生真實可掃描 QR Code 並渲染 1080x1080 高清海報圖至主預覽框與下載器
-    window.addEventListener('DOMContentLoaded', () => {
-      if (typeof QRCode !== 'undefined') {
-        new QRCode(document.getElementById('hiddenCanvasQrGen'), {
-          text: FORM_URL,
-          width: 240,
-          height: 240,
-          colorDark: '#0f172a',
-          colorLight: '#ffffff',
-          correctLevel: QRCode.CorrectLevel.M
-        });
+    // 1. 一鍵轉傳 / LINE 分享好友功能
+    function shareToLineFriend() {
+      const lineShareUrl = 'https://line.me/R/msg/text/?' + encodeURIComponent(SHARE_TEXT);
+
+      // 優先開啟 LINE 轉傳好友視窗（手機會直接喚起 LINE App 選擇好友/群組轉傳）
+      const win = window.open(lineShareUrl, '_blank', 'noopener,noreferrer');
+      if (!win) {
+        window.location.href = lineShareUrl;
       }
-      // 延遲極短時間確保 QR Code 節點繪製完畢後渲染 1080x1080 高清海報並同步填入內圖
-      setTimeout(() => {
-        renderHighResPosterToCanvasAndPreview();
-      }, 60);
-    });
 
-    // 允許匯入本機圖片檔直接替換內圖預覽與下載圖檔
-    function handleLocalPosterUpload(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        currentPosterDataUrl = e.target.result;
-        const previewImg = document.getElementById('mainPosterPreviewImg');
-        if (previewImg) {
-          previewImg.src = currentPosterDataUrl;
-        }
-        showToast('✅ 已套用您匯入的高清海報圖片至內圖與下載！');
-      };
-      reader.readAsDataURL(file);
+      // 同步複製分享文案作為備援
+      copyPlainText(SHARE_TEXT, '😊 已開啟 LINE 轉傳好友視窗（並備份複製邀請卡）！');
     }
 
-    // LINE 轉傳分享完整邀請文案（含獎金分配明細）
-    // 6. 繪製 1080x1080 高清海報（100% 還原定稿海報：磚牆霓虹燈球館、流光球檯、獎金分配、+1吉祥物與掃碼線上報名 QR）
-    function renderHighResPosterToCanvasAndPreview() {
+    // 2. 預覽模式切換（LINE 圖片卡片版 / 雙卡輪播名片版）
+    function setPreviewMode(mode) {
+      const posterBox = document.getElementById('posterModeContainer');
+      const carouselBox = document.getElementById('carouselModeContainer');
+      const btnPoster = document.getElementById('modeBtnPoster');
+      const btnCarousel = document.getElementById('modeBtnCarousel');
+
+      if (mode === 'poster') {
+        posterBox.classList.remove('hidden');
+        carouselBox.classList.add('hidden');
+        btnPoster.className = 'py-1.5 px-2.5 rounded-lg text-xs font-black transition-all bg-gradient-to-r from-sky-400 to-cyan-300 text-slate-950 shadow';
+        btnCarousel.className = 'py-1.5 px-2.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white';
+      } else {
+        posterBox.classList.add('hidden');
+        carouselBox.classList.remove('hidden');
+        btnPoster.className = 'py-1.5 px-2.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white';
+        btnCarousel.className = 'py-1.5 px-2.5 rounded-lg text-xs font-black transition-all bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 shadow';
+      }
+    }
+
+    // 3. 雙卡片輪播切換邏輯
+    let currentSlide = 0;
+    function switchCard(index) {
+      currentSlide = index;
+      const track = document.getElementById('carouselTrack');
+      track.style.transform = `translateX(-${index * 50}%)`;
+
+      const tab0 = document.getElementById('tabBtn0');
+      const tab1 = document.getElementById('tabBtn1');
+      const dot0 = document.getElementById('dot0');
+      const dot1 = document.getElementById('dot1');
+
+      if (index === 0) {
+        tab0.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-sky-500 text-slate-950 shadow';
+        tab1.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-300 hover:text-white';
+        dot0.className = 'w-6 h-1.5 rounded-full bg-sky-400 transition-all';
+        dot1.className = 'w-2 h-1.5 rounded-full bg-slate-600 transition-all';
+      } else {
+        tab0.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-300 hover:text-white';
+        tab1.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-amber-400 text-slate-950 shadow';
+        dot0.className = 'w-2 h-1.5 rounded-full bg-slate-600 transition-all';
+        dot1.className = 'w-6 h-1.5 rounded-full bg-amber-400 transition-all';
+      }
+    }
+
+    // 支援手機觸控左右滑動手勢
+    (function initTouchSwipe() {
+      const swipeArea = document.getElementById('swipeArea');
+      if (!swipeArea) return;
+      let startX = 0;
+      let startY = 0;
+
+      swipeArea.addEventListener('touchstart', (e) => {
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+      }, { passive: true });
+
+      swipeArea.addEventListener('touchend', (e) => {
+        const diffX = e.changedTouches[0].clientX - startX;
+        const diffY = e.changedTouches[0].clientY - startY;
+        if (Math.abs(diffX) > 40 && Math.abs(diffX) > Math.abs(diffY)) {
+          if (diffX < 0 && currentSlide === 0) switchCard(1);
+          if (diffX > 0 && currentSlide === 1) switchCard(0);
+        }
+      }, { passive: true });
+    })();
+
+    // 4. 獎金試算器邏輯
+    function calcPrize(players) {
+      const pool = players * 500;
+      document.getElementById('poolTotalLabel').textContent = `總獎金 $${pool.toLocaleString()}`;
+
+      [4, 8, 12, 16].forEach(n => {
+        const btn = document.getElementById(`pBtn${n}`);
+        if (n === players) {
+          btn.className = 'py-1 rounded-lg text-xs font-bold bg-amber-400 text-slate-950 border border-amber-300 transition';
+        } else {
+          btn.className = 'py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 transition';
+        }
+      });
+
+      const resBox = document.getElementById('prizeResultText');
+      if (players === 4) {
+        resBox.textContent = `冠軍 $${(pool * 0.7).toLocaleString()} ｜ 亞軍 $${(pool * 0.3).toLocaleString()}`;
+      } else if (players === 8) {
+        resBox.textContent = `冠軍 $${(pool * 0.5).toLocaleString()} ｜ 亞軍 $${(pool * 0.3).toLocaleString()} ｜ 季軍 $${(pool * 0.2).toLocaleString()}`;
+      } else if (players === 12) {
+        resBox.textContent = `冠軍 $${(pool * 0.5).toLocaleString()} ｜ 亞軍 $${(pool * 0.3).toLocaleString()} ｜ 季軍 $${(pool * 0.2).toLocaleString()}`;
+      } else {
+        resBox.textContent = `冠軍 $${(pool * 0.5).toLocaleString()} ｜ 亞軍 $${(pool * 0.25).toLocaleString()} ｜ 季軍 $${(pool * 0.125).toLocaleString()} × 2名`;
+      }
+    }
+
+    // 5. 產生帶有 Hero 海報圖片與 4 顆可點選按鈕的 LINE Flex Message JSON
+    function buildFlexMessageJson(heroImageUrl) {
+      const validImgUrl = (heroImageUrl && heroImageUrl.startsWith('https://'))
+        ? heroImageUrl.trim()
+        : 'https://placehold.co/1040x1040/0b1f3a/38bdf8?text=請貼入您的海報圖片HTTPS網址';
+
+      return {
+        type: 'bubble',
+        size: 'giga',
+        hero: {
+          type: 'image',
+          url: validImgUrl,
+          size: 'full',
+          aspectRatio: '1:1',
+          aspectMode: 'cover',
+          action: {
+            type: 'uri',
+            label: '點圖線上報名',
+            uri: FORM_URL
+          }
+        },
+        footer: {
+          type: 'box',
+          layout: 'vertical',
+          backgroundColor: '#071324',
+          paddingAll: '14px',
+          spacing: 'sm',
+          contents: [
+            {
+              type: 'button',
+              style: 'primary',
+              color: '#FBBF24',
+              height: 'sm',
+              action: {
+                type: 'uri',
+                label: '📝 點選線上報名表單',
+                uri: FORM_URL
+              }
+            },
+            {
+              type: 'button',
+              style: 'primary',
+              color: '#06C755',
+              height: 'sm',
+              action: {
+                type: 'uri',
+                label: '💬 點選加入選手 LINE 群組',
+                uri: LINE_GROUP_URL
+              }
+            },
+            {
+              type: 'button',
+              style: 'primary',
+              color: '#0284C7',
+              height: 'sm',
+              action: {
+                type: 'uri',
+                label: '😊 一鍵轉傳・LINE 分享好友',
+                uri: 'https://line.me/R/msg/text/?' + encodeURIComponent(SHARE_TEXT)
+              }
+            },
+            {
+              type: 'button',
+              style: 'secondary',
+              color: '#E2E8F0',
+              height: 'sm',
+              action: {
+                type: 'uri',
+                label: '📍 開啟球館地圖導航',
+                uri: MAP_URL
+              }
+            }
+          ]
+        }
+      };
+    }
+
+    function updateFlexJsonPreview() {
+      const urlVal = document.getElementById('heroImgInput').value;
+      const jsonObj = buildFlexMessageJson(urlVal);
+      document.getElementById('flexJsonBox').value = JSON.stringify(jsonObj, null, 2);
+    }
+
+    function openFlexModal() {
+      const modal = document.getElementById('flexModal');
+      updateFlexJsonPreview();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeFlexModal() {
+      const modal = document.getElementById('flexModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function closeFlexModalOnBg(e) {
+      if (e.target.id === 'flexModal') {
+        closeFlexModal();
+      }
+    }
+
+    function copyFlexJson() {
+      const jsonText = document.getElementById('flexJsonBox').value;
+      copyPlainText(jsonText, '✅ 已複製 LINE 圖片卡片 JSON（含報名/加群/轉傳按鈕）！');
+    }
+
+    // 6. 一鍵生成並下載高清海報 PNG 圖檔（可直接傳到 LINE 聊天室或上傳官方帳號）
+    function downloadPosterPng() {
       const canvas = document.getElementById('posterExportCanvas');
       const ctx = canvas.getContext('2d');
-      const W = canvas.width;   // 1080
-      const H = canvas.height;  // 1080
+      const W = canvas.width;
+      const H = canvas.height;
 
-      // 1. 暗色磚牆撞球館背景漸層
+      // 背景深藍霓虹漸層
       const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
-      bgGrad.addColorStop(0, '#07111e');
-      bgGrad.addColorStop(0.5, '#0b1c33');
-      bgGrad.addColorStop(1, '#060e1a');
+      bgGrad.addColorStop(0, '#071324');
+      bgGrad.addColorStop(0.5, '#0c2342');
+      bgGrad.addColorStop(1, '#050d1a');
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, W, H);
 
-      // 左右背景磚牆紋理與左右霓虹招牌氛圍
-      ctx.save();
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
-      ctx.lineWidth = 2;
-      for (let by = 180; by < 680; by += 26) {
-        const offset = ((by / 26) % 2) * 32;
-        for (let bx = 0; bx < W; bx += 64) {
-          ctx.strokeRect(bx + offset, by, 64, 26);
-        }
-      }
-      // 左側「球場 Billiards」青藍霓虹光暈與招牌輪廓
-      const leftNeon = ctx.createRadialGradient(75, 420, 10, 75, 420, 160);
-      leftNeon.addColorStop(0, 'rgba(56, 189, 248, 0.25)');
-      leftNeon.addColorStop(1, 'rgba(56, 189, 248, 0)');
-      ctx.fillStyle = leftNeon;
-      ctx.fillRect(0, 260, 240, 320);
-
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
-      ctx.lineWidth = 3;
-      ctx.strokeRect(-10, 370, 130, 88);
-      ctx.fillStyle = 'rgba(125, 211, 252, 0.55)';
-      ctx.font = '900 32px "Noto Sans TC", sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText('球場', 22, 412);
-      ctx.font = '700 16px sans-serif';
-      ctx.fillText('Billiards', 24, 438);
-
-      // 右側暖橘色霓虹招牌氛圍
-      const rightNeon = ctx.createRadialGradient(W - 85, 420, 10, W - 85, 420, 170);
-      rightNeon.addColorStop(0, 'rgba(251, 146, 60, 0.26)');
-      rightNeon.addColorStop(1, 'rgba(251, 146, 60, 0)');
-      ctx.fillStyle = rightNeon;
-      ctx.fillRect(W - 250, 260, 250, 320);
-
-      ctx.fillStyle = 'rgba(103, 232, 249, 0.4)';
-      ctx.font = 'italic 700 22px sans-serif';
-      ctx.fillText('Billiards', W - 260, 412);
-      ctx.fillStyle = 'rgba(253, 186, 116, 0.5)';
-      ctx.font = 'italic 900 34px sans-serif';
-      ctx.fillText('Tradic', W - 135, 434);
-      ctx.restore();
-
-      // 頂部中央吊燈與暖白聚光燈光暈
-      const spotGrad = ctx.createRadialGradient(W / 2, 195, 18, W / 2, 230, 520);
-      spotGrad.addColorStop(0, 'rgba(254, 249, 195, 0.35)');
-      spotGrad.addColorStop(0.45, 'rgba(251, 191, 36, 0.12)');
-      spotGrad.addColorStop(1, 'rgba(7, 17, 30, 0)');
+      // 頂部聚光燈光暈
+      const spotGrad = ctx.createRadialGradient(W / 2, 160, 20, W / 2, 160, 520);
+      spotGrad.addColorStop(0, 'rgba(253, 224, 71, 0.25)');
+      spotGrad.addColorStop(1, 'rgba(7, 19, 36, 0)');
       ctx.fillStyle = spotGrad;
       ctx.fillRect(0, 0, W, H);
 
-      // 吊燈燈罩剪影
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(W / 2 - 4, 0, 8, 225);
-      ctx.beginPath();
-      ctx.moveTo(W / 2 - 45, 225);
-      ctx.lineTo(W / 2 + 45, 225);
-      ctx.lineTo(W / 2 + 115, 275);
-      ctx.lineTo(W / 2 - 115, 275);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = '#fef9c3';
-      ctx.beginPath();
-      ctx.ellipse(W / 2, 276, 108, 12, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 2. 頂部標題「★★ 林師傅撞球館 ★★」與金色底線
-      ctx.save();
+      // 館名
       ctx.textAlign = 'center';
-      ctx.shadowColor = 'rgba(251, 191, 36, 0.65)';
-      ctx.shadowBlur = 16;
-      ctx.fillStyle = '#fcd34d';
+      ctx.fillStyle = '#fbbf24';
       ctx.font = '900 54px "Noto Sans TC", sans-serif';
-      ctx.fillText('林師傅撞球館', W / 2, 112);
+      ctx.fillText('★★  林師傅撞球館  ★★', W / 2, 125);
 
-      // 左右雙星與金色光線
-      ctx.font = '900 32px sans-serif';
-      ctx.fillText('★', W / 2 - 225, 102);
-      ctx.font = '900 22px sans-serif';
-      ctx.fillText('★', W / 2 - 265, 114);
-      ctx.font = '900 32px sans-serif';
-      ctx.fillText('★', W / 2 + 225, 102);
-      ctx.font = '900 22px sans-serif';
-      ctx.fillText('★', W / 2 + 265, 114);
+      // 主標題
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '900 92px "Noto Sans TC", sans-serif';
+      ctx.fillText('美式三顆星獎金賽', W / 2, 235);
 
-      const lineGrad = ctx.createLinearGradient(W / 2 - 250, 0, W / 2 + 250, 0);
-      lineGrad.addColorStop(0, 'rgba(251, 191, 36, 0)');
-      lineGrad.addColorStop(0.5, 'rgba(253, 224, 71, 0.95)');
-      lineGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
-      ctx.fillStyle = lineGrad;
-      ctx.fillRect(W / 2 - 250, 128, 500, 3);
-      ctx.restore();
+      // 開賽名額膠囊框
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.85)';
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(120, 275, W - 240, 66, 33);
+      ctx.fill();
+      ctx.stroke();
 
-      // 3. 大標題「美式三顆星獎金賽」
-      ctx.save();
-      ctx.textAlign = 'center';
-      ctx.font = '900 94px "Noto Sans TC", sans-serif';
-      ctx.shadowColor = 'rgba(56, 189, 248, 0.75)';
-      ctx.shadowBlur = 22;
-      ctx.fillStyle = '#7dd3fc';
-      ctx.fillText('美式三顆星', W / 2 - 142, 224);
+      ctx.fillStyle = '#fde047';
+      ctx.font = '900 34px "Noto Sans TC", sans-serif';
+      ctx.fillText('🔥 4人即可開賽，每場次上限 16 人，額滿即止！', W / 2, 320);
 
-      ctx.shadowColor = 'rgba(251, 191, 36, 0.75)';
-      ctx.fillStyle = '#fcd34d';
-      ctx.fillText('獎金賽', W / 2 + 245, 224);
-      ctx.restore();
-
-      // 4. 賽事明細逐行繪製（100% 對齊定稿海報每一字與獎金分配）
-      const rows = [
-        { text: '🔥 4人即可開賽，每場次上限 16 人，額滿即止！', color: '#fde047', font: '900 28px "Noto Sans TC", sans-serif', x: 172, y: 292 },
-        { text: '📅 12/19(六) ・ 12/20(日) ・ 12/26(六) ・ 12/27(日)', color: '#ffffff', font: '700 27px "Noto Sans TC", sans-serif', x: 172, y: 340 },
-        { text: '🕒 下午 13:00 報到 ・ 13:30 開賽', color: '#f8fafc', font: '700 27px "Noto Sans TC", sans-serif', x: 172, y: 388 },
-        { text: '💵 報名費 $500（全額進獎金池）', color: '#fef08a', font: '700 27px "Noto Sans TC", sans-serif', x: 172, y: 436 },
-        { text: '🎱 檯費：$100 / 場（敗方付／單場不計時）', color: '#e0f2fe', font: '700 27px "Noto Sans TC", sans-serif', x: 172, y: 484 },
-        { text: '🎥 主桌 線上直播、數位記分板', color: '#ffffff', font: '700 27px "Noto Sans TC", sans-serif', x: 172, y: 532 },
-        { text: '🏆 獎金分配：', color: '#fbbf24', font: '900 27px "Noto Sans TC", sans-serif', x: 172, y: 580 },
-        { text: '• 4 人取 2 名（70% / 30%）', color: '#ffffff', font: '700 26px "Noto Sans TC", sans-serif', x: 222, y: 622 },
-        { text: '• 8 人取 3 名（50% / 30% / 20%）', color: '#ffffff', font: '700 26px "Noto Sans TC", sans-serif', x: 222, y: 662 },
-        { text: '• 16 人以上取 4 名（50% / 25% / 25% 均分）', color: '#ffffff', font: '700 26px "Noto Sans TC", sans-serif', x: 222, y: 702 },
-        { text: '📍 嘉義市西區新榮路307號3樓之3 ｜ 📞 05 225 1546', color: '#f8fafc', font: '700 25px "Noto Sans TC", sans-serif', x: 172, y: 754 }
+      // 資訊明細區
+      const infoItems = [
+        { icon: '📅', text: '12/19(六)．12/20(日)．12/26(六)．12/27(日)', color: '#ffffff' },
+        { icon: '⏰', text: '下午 13:00 報到 ・ 13:30 開賽', color: '#f1f5f9' },
+        { icon: '💵', text: '報名費 $500（全額進獎金池）', color: '#fcd34d' },
+        { icon: '🎱', text: '檯費：$100 / 場（敗方付／單場不計時）', color: '#7dd3fc' },
+        { icon: '🎥', text: '主桌 線上直播、數位記分板', color: '#fda4af' },
+        { icon: '📍', text: '嘉義市西區新榮路307號3樓之3｜05 225 1546', color: '#e2e8f0' }
       ];
 
-      ctx.save();
       ctx.textAlign = 'left';
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
-      ctx.shadowBlur = 8;
-      rows.forEach(r => {
-        ctx.fillStyle = r.color;
-        ctx.font = r.font;
-        ctx.fillText(r.text, r.x, r.y);
+      infoItems.forEach((item, idx) => {
+        const y = 415 + idx * 66;
+        ctx.fillStyle = item.color;
+        ctx.font = '700 34px "Noto Sans TC", sans-serif';
+        ctx.fillText(`${item.icon}  ${item.text}`, 120, y);
       });
-      ctx.restore();
 
-      // 5. 繪製前景木框藍色球呢三顆星撞球檯
-      // 背景遠景小球檯剪影
-      ctx.fillStyle = '#0f294a';
-      ctx.fillRect(20, 620, 175, 18);
-      ctx.fillRect(W - 230, 625, 210, 18);
-
-      // 主角木質球檯外框
-      const woodGrad = ctx.createLinearGradient(0, 775, 0, 1080);
-      woodGrad.addColorStop(0, '#5c280a');
-      woodGrad.addColorStop(0.5, '#7c360e');
-      woodGrad.addColorStop(1, '#3b1704');
-      ctx.fillStyle = woodGrad;
-      ctx.beginPath();
-      ctx.moveTo(155, 772);
-      ctx.lineTo(W - 155, 772);
-      ctx.lineTo(W + 30, 1080);
-      ctx.lineTo(-30, 1080);
-      ctx.closePath();
-      ctx.fill();
-
-      // 金屬護角與中袋袋口
-      ctx.fillStyle = '#94a3b8';
-      ctx.beginPath();
-      ctx.moveTo(410, 995);
-      ctx.lineTo(540, 982);
-      ctx.lineTo(540, 1080);
-      ctx.lineTo(395, 1080);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = '#090d16';
-      ctx.beginPath();
-      ctx.ellipse(475, 1048, 52, 26, -0.1, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 藍色球呢檯面
-      const feltGrad = ctx.createLinearGradient(0, 792, 0, 1040);
-      feltGrad.addColorStop(0, '#1d4ed8');
-      feltGrad.addColorStop(0.55, '#2563eb');
-      feltGrad.addColorStop(1, '#1e40af');
-      ctx.fillStyle = feltGrad;
-      ctx.beginPath();
-      ctx.moveTo(185, 792);
-      ctx.lineTo(W - 185, 792);
-      ctx.lineTo(W - 25, 1018);
-      ctx.lineTo(40, 1018);
-      ctx.closePath();
-      ctx.fill();
-
-      // 三顆星青色與金色流光走位軌跡
-      ctx.save();
-      ctx.shadowColor = '#38bdf8';
-      ctx.shadowBlur = 18;
-      ctx.strokeStyle = 'rgba(125, 211, 252, 0.9)';
-      ctx.lineWidth = 7;
-      ctx.beginPath();
-      ctx.moveTo(505, 932);
-      ctx.bezierCurveTo(340, 910, 345, 835, 515, 794);
-      ctx.lineTo(715, 845);
-      ctx.stroke();
-
-      ctx.shadowColor = '#fbbf24';
-      ctx.shadowBlur = 18;
-      ctx.strokeStyle = 'rgba(253, 224, 71, 0.9)';
-      ctx.lineWidth = 6;
-      ctx.beginPath();
-      ctx.moveTo(505, 932);
-      ctx.quadraticCurveTo(610, 880, 715, 845);
-      ctx.lineTo(860, 875);
-      ctx.stroke();
-      ctx.restore();
-
-      // 紅球（左側）
-      ctx.fillStyle = 'rgba(0,0,0,0.45)';
-      ctx.beginPath();
-      ctx.ellipse(305, 898, 30, 9, 0, 0, Math.PI * 2);
-      ctx.fill();
-      const redGrad = ctx.createRadialGradient(294, 858, 5, 305, 870, 32);
-      redGrad.addColorStop(0, '#fca5a5');
-      redGrad.addColorStop(0.35, '#dc2626');
-      redGrad.addColorStop(1, '#7f1d1d');
-      ctx.fillStyle = redGrad;
-      ctx.beginPath();
-      ctx.arc(305, 870, 32, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 黃球（右上方）
-      ctx.fillStyle = 'rgba(0,0,0,0.42)';
-      ctx.beginPath();
-      ctx.ellipse(715, 868, 28, 8, 0, 0, Math.PI * 2);
-      ctx.fill();
-      const yelGrad = ctx.createRadialGradient(705, 832, 5, 715, 842, 30);
-      yelGrad.addColorStop(0, '#fef9c3');
-      yelGrad.addColorStop(0.4, '#eab308');
-      yelGrad.addColorStop(1, '#854d0e');
-      ctx.fillStyle = yelGrad;
-      ctx.beginPath();
-      ctx.arc(715, 842, 30, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 白母球（前景中央三紅星）
-      ctx.fillStyle = 'rgba(0,0,0,0.5)';
-      ctx.beginPath();
-      ctx.ellipse(505, 972, 38, 11, 0, 0, Math.PI * 2);
-      ctx.fill();
-      const whiteGrad = ctx.createRadialGradient(492, 916, 6, 505, 934, 40);
-      whiteGrad.addColorStop(0, '#ffffff');
-      whiteGrad.addColorStop(0.7, '#e2e8f0');
-      whiteGrad.addColorStop(1, '#94a3b8');
-      ctx.fillStyle = whiteGrad;
-      ctx.beginPath();
-      ctx.arc(505, 934, 40, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#dc2626';
-      ctx.font = '900 17px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('★', 488, 926);
-      ctx.fillText('★', 506, 944);
-      ctx.fillText('★', 522, 924);
-
-      // 6. 左下角白邊「+1」三顆星卡通吉祥物貼紙
-      ctx.save();
-      ctx.translate(22, 815);
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
-      ctx.shadowBlur = 16;
-
-      // 貼紙白邊描邊外輪廓
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.roundRect(4, 112, 318, 128, 36);
-      ctx.arc(162, 128, 84, 0, Math.PI * 2);
-      ctx.arc(58, 152, 48, 0, Math.PI * 2);
-      ctx.arc(266, 154, 46, 0, Math.PI * 2);
-      ctx.arc(104, 72, 26, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.shadowBlur = 0;
-
-      // 綠球呢與木邊底座
-      ctx.fillStyle = '#15803d';
-      ctx.strokeStyle = '#1e293b';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.roundRect(16, 156, 294, 72, 22);
-      ctx.fill();
-      ctx.stroke();
-
+      // 繪製下方撞球檯與三顆球
       ctx.fillStyle = '#78350f';
       ctx.beginPath();
-      ctx.roundRect(16, 198, 294, 30, 14);
-      ctx.fill();
-      ctx.stroke();
-
-      // 左側黃色小撞球角色
-      ctx.fillStyle = '#facc15';
-      ctx.beginPath();
-      ctx.arc(58, 152, 38, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#dc2626';
-      ctx.beginPath();
-      ctx.arc(58, 127, 5, 0, Math.PI * 2);
-      ctx.fill();
-      // 黃球笑眼與張嘴
-      ctx.strokeStyle = '#1e293b';
-      ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.arc(46, 150, 6, Math.PI, 0);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(70, 150, 6, Math.PI, 0);
-      ctx.stroke();
-      ctx.fillStyle = '#ef4444';
-      ctx.beginPath();
-      ctx.arc(58, 160, 10, 0, Math.PI);
-      ctx.fill();
-
-      // 右側紅色小撞球角色
-      ctx.fillStyle = '#ef4444';
-      ctx.beginPath();
-      ctx.arc(266, 154, 36, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#fef08a';
-      ctx.beginPath();
-      ctx.arc(266, 130, 5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(254, 152, 6, Math.PI, 0);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(278, 152, 6, Math.PI, 0);
-      ctx.stroke();
-      ctx.fillStyle = '#fca5a5';
-      ctx.beginPath();
-      ctx.arc(266, 162, 9, 0, Math.PI);
-      ctx.fill();
-
-      // 主角白色三顆星撞球
-      ctx.fillStyle = '#ffffff';
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.arc(162, 132, 68, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // 右額頭三顆紅星
-      ctx.fillStyle = '#dc2626';
-      ctx.font = '900 18px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('★', 176, 94);
-      ctx.fillText('★', 194, 108);
-      ctx.fillText('★', 208, 126);
-
-      // 左大眼 + 右眨眼 + 開心大笑嘴
-      ctx.fillStyle = '#1e293b';
-      ctx.beginPath();
-      ctx.arc(140, 130, 9, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(137, 127, 3, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.strokeStyle = '#1e293b';
-      ctx.lineWidth = 4.5;
-      ctx.beginPath();
-      ctx.moveTo(172, 130);
-      ctx.lineTo(190, 122);
-      ctx.moveTo(172, 130);
-      ctx.lineTo(190, 138);
-      ctx.stroke();
-
-      ctx.fillStyle = '#ef4444';
-      ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.arc(162, 148, 18, 0, Math.PI);
+      ctx.moveTo(110, 840);
+      ctx.lineTo(W - 110, 840);
+      ctx.lineTo(W - 30, 1290);
+      ctx.lineTo(30, 1290);
       ctx.closePath();
       ctx.fill();
+
+      ctx.fillStyle = '#1d4ed8';
+      ctx.beginPath();
+      ctx.moveTo(145, 865);
+      ctx.lineTo(W - 145, 865);
+      ctx.lineTo(W - 75, 1255);
+      ctx.lineTo(75, 1255);
+      ctx.closePath();
+      ctx.fill();
+
+      // 三顆星走位光軌
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(540, 1140);
+      ctx.bezierCurveTo(380, 1080, 340, 960, 490, 872);
+      ctx.lineTo(780, 960);
+      ctx.lineTo(290, 1020);
       ctx.stroke();
 
-      // 比「1」白手套手指
+      // 紅球
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.arc(290, 1020, 38, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 黃球
+      ctx.fillStyle = '#eab308';
+      ctx.beginPath();
+      ctx.arc(780, 960, 36, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 白母球（三紅星）
       ctx.fillStyle = '#ffffff';
-      ctx.lineWidth = 4.5;
       ctx.beginPath();
-      ctx.roundRect(88, 56, 26, 68, 13);
+      ctx.arc(540, 1140, 46, 0, Math.PI * 2);
       ctx.fill();
-      ctx.stroke();
-
-      // 扶桌白手套
-      ctx.beginPath();
-      ctx.roundRect(184, 182, 46, 24, 12);
-      ctx.fill();
-      ctx.stroke();
-
-      // 藍色巧克方塊
-      ctx.fillStyle = '#2563eb';
-      ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.roundRect(34, 186, 40, 32, 6);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#60a5fa';
-      ctx.fillRect(36, 188, 36, 9);
-
-      // 頭頂「+1」粗白邊黑底大字
-      ctx.font = '900 84px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = '#dc2626';
+      ctx.font = '900 22px sans-serif';
       ctx.textAlign = 'center';
-      ctx.lineJoin = 'round';
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 18;
-      ctx.strokeText('+1', 214, 66);
-      ctx.strokeStyle = '#1e293b';
-      ctx.lineWidth = 10;
-      ctx.strokeText('+1', 214, 66);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText('+1', 214, 66);
+      ctx.fillText('★ ★ ★', 540, 1135);
 
-      // 黃色歡呼放射短線
-      ctx.strokeStyle = '#facc15';
-      ctx.lineWidth = 5;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(136, 36); ctx.lineTo(124, 22);
-      ctx.moveTo(278, 32); ctx.lineTo(296, 18);
-      ctx.moveTo(286, 56); ctx.lineTo(306, 52);
-      ctx.stroke();
-      ctx.restore();
-
-      // 7. 右下角白底圓角「掃碼線上報名」實掃 QR Code 卡片
-      const qrCardX = W - 268;
-      const qrCardY = H - 296;
-      const qrCardW = 240;
-      const qrCardH = 268;
-
-      ctx.save();
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
-      ctx.shadowBlur = 18;
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.roundRect(qrCardX, qrCardY, qrCardW, qrCardH, 22);
-      ctx.fill();
-      ctx.restore();
-
-      // 將真實產生的 QR Code 繪入卡片中央
-      const qrCanvasSource = document.querySelector('#hiddenCanvasQrGen canvas');
-      const qrImgSource = document.querySelector('#hiddenCanvasQrGen img');
-      if (qrCanvasSource) {
-        ctx.drawImage(qrCanvasSource, qrCardX + 20, qrCardY + 16, 200, 200);
-      } else if (qrImgSource && qrImgSource.complete) {
-        ctx.drawImage(qrImgSource, qrCardX + 20, qrCardY + 16, 200, 200);
-      }
-
-      ctx.fillStyle = '#0f172a';
-      ctx.font = '900 24px "Noto Sans TC", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('掃碼線上報名', qrCardX + qrCardW / 2, qrCardY + 248);
-
-      // 將 1080x1080 高清海報圖同步寫入「電子名片主預覽內圖」與「下載圖檔快取」
+      // 觸發 PNG 下載
       try {
-        currentPosterDataUrl = canvas.toDataURL('image/png');
-        const previewImg = document.getElementById('mainPosterPreviewImg');
-        if (previewImg) {
-          previewImg.src = currentPosterDataUrl;
-        }
+        const dataUrl = canvas.toDataURL('image/png');
+        const link = document.createElement('a');
+        link.download = '林師傅撞球館_美式三顆星獎金賽_海報.png';
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('⬇️ 已下載高清海報圖（可直接傳送至 LINE 群組）！');
       } catch (err) {
-        console.warn('產生海報預覽圖失敗:', err);
+        showToast('⚠️ 瀏覽器限制自動下載，請長按上方海報截圖保存');
       }
-    }
-
-    // 點擊「下載高清海報圖」直接下載目前這張 1080x1080 高清海報 PNG
-    function downloadPosterPng() {
-      if (!currentPosterDataUrl) {
-        renderHighResPosterToCanvasAndPreview();
-      }
-      if (!currentPosterDataUrl) {
-        showToast('⚠️ 瀏覽器限制自動下載，請長按上方海報圖片保存');
-        return;
-      }
-
-      const link = document.createElement('a');
-      link.download = '林師傅撞球館_美式三顆星獎金賽_高清海報.png';
-      link.href = currentPosterDataUrl;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      showToast('⬇️ 已下載 1080×1080 高清海報圖（與電子名片內圖完全一致）！');
     }
 
     // 7. 複製純文字工具
