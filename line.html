@@ -316,10 +316,6 @@
       '📍 嘉義市西區新榮路307號3樓之3｜05-225-1546',
       '',
       '📝 線上報名：', FORM_URL,
-      '',
-      '💬 加入選手 LINE 群組：', LINE_GROUP_URL,
-      '',
-      '🗺️ 球館地圖導航：', MAP_URL
     ].join('\n');
 
     // LINE 分享好友
@@ -444,16 +440,8 @@
               action: { type: 'uri', label: '📝 點選線上報名表單', uri: FORM_URL }
             },
             {
-              type: 'button', style: 'primary', color: '#06C755', height: 'sm',
-              action: { type: 'uri', label: '💬 加入選手 LINE 群組', uri: LINE_GROUP_URL }
-            },
-            {
               type: 'button', style: 'primary', color: '#0284C7', height: 'sm',
               action: { type: 'uri', label: '😊 LINE 分享好友', uri: 'https://line.me/R/msg/text/?' + encodeURIComponent(SHARE_TEXT) }
-            },
-            {
-              type: 'button', style: 'secondary', color: '#E2E8F0', height: 'sm',
-              action: { type: 'uri', label: '📍 開啟球館地圖導航', uri: MAP_URL }
             }
           ]
         }
